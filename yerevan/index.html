@@ -957,7 +957,7 @@ function landmarks3(T,LK,LM,opt){
       b.prism(offp(rim,1.3),0,1.1,CREAMD,CREAM);b.prism(rim,0,1.25,WATER,WATER);
       for(let k=-4;k<=4;k++){const p=tr([[k*5.6,0]])[0],h=5+4.5*Math.cos(k*.7);b.cyl(p[0],p[1],1.25,1.25+h,.75,.12,6,FOAM);[-6.5,6.5].forEach(v=>{const q=tr([[k*5.6+2.8,v]])[0];b.cyl(q[0],q[1],1.25,3.6+(k&1),.5,.1,5,FOAM);});}
       // lamp posts round the oval
-      for(let k=0;k<16;k++){const a=k/16*2*PI,x=Math.cos(a)*59,y=Math.sin(a)*25.5,X=x*fd[0]+y*fn[0],Y=x*fd[1]+y*fn[1];b.cyl(X,Y,0,7,.28,.2,5,BAS);b.ball(X,Y,7.5,.8,eve?GOLD:WHITE,6);}
+      for(let k=0;k<16;k++){const a=k/16*2*PI,x=Math.cos(a)*49.5,y=Math.sin(a)*15.5,X=-7.8+x*.673+y*.74,Y=2.7+x*-.74+y*.673;b.cyl(X,Y,0,7,.28,.2,5,BAS);b.ball(X,Y,7.5,.8,eve?GOLD:WHITE,6);}
     });hide.push(1431,75234,75233,25152,33,1159);
     // carpet-patterned oval (canvas texture)
     (function(){const cv=document.createElement('canvas');cv.width=512;cv.height=384;const x=cv.getContext('2d');x.fillStyle='#b9b2aa';x.fillRect(0,0,512,384);
@@ -969,8 +969,10 @@ function landmarks3(T,LK,LM,opt){
       el(128,84,'#f2e6d2');el(128,84,'#8b2f2a',5);
       for(let k=0;k<12;k++){const a=k/12*2*PI;x.save();x.translate(256,192);x.rotate(a);x.fillStyle=k&1?'#c9853f':'#8b2f2a';x.beginPath();x.moveTo(0,0);x.lineTo(104,-14);x.lineTo(118,0);x.lineTo(104,14);x.closePath();x.fill();x.restore();}
       el(40,30,'#3f3a40');el(26,19,'#e9c46a');
-      const tx=new T.CanvasTexture(cv);tx.anisotropy=4;const a=56,bb=23,N=48,pos=[],uv=[];// long oval between the square's two carriageways, which run 58 m apart for about 85 m in the street data
-      for(let k=0;k<N;k++){const a0=k/N*2*PI,a1=(k+1)/N*2*PI;[[0,0],[Math.cos(a0),Math.sin(a0)],[Math.cos(a1),Math.sin(a1)]].forEach(q=>{pos.push(q[0]*a*fd[0]+q[1]*bb*fn[0],q[0]*a*fd[1]+q[1]*bb*fn[1],.35);uv.push(.5+q[0]*.49,.5+q[1]*.49);});}
+      const tx=new T.CanvasTexture(cv);tx.anisotropy=4;const a=52,bb=17.5,N=48,pos=[],uv=[],O=[15334.2,-9594.3],fd=[.673,-.74],fn=[.74,.673];// oval island inside the ring of traffic: the ring's two long sides run 48 m apart in the street data, so the island is 104 m by 35 m, centred on the ring
+      // the square slopes about 2 m end to end, so the oval is laid on the ground point by point (three rings of triangles) instead of flat
+      const z0=HT(O[0],O[1]),V=q=>{const X=q[0]*a*fd[0]+q[1]*bb*fn[0],Y=q[0]*a*fd[1]+q[1]*bb*fn[1];pos.push(X,Y,LVZ(O[0]+X,O[1]+Y)-z0+.12);uv.push(.5+q[0]*.49,.5+q[1]*.49);},RG=[0,.4,.72,1];
+      for(let k=0;k<N;k++){const a0=k/N*2*PI,a1=(k+1)/N*2*PI,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);for(let j=0;j<3;j++){const r0=RG[j],r1=RG[j+1];[[c0*r0,s0*r0],[c0*r1,s0*r1],[c1*r1,s1*r1],[c0*r0,s0*r0],[c1*r1,s1*r1],[c1*r0,s1*r0]].forEach(V);}}
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
       const m=new T.Mesh(g,new T.MeshStandardMaterial({map:tx,roughness:.9,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-8}));m.receiveShadow=true;m.position.set(O[0],O[1],0);m.name='Republic Square carpet';group.add(m);stats.tris+=N;stats.calls++;})();
     // History Museum / National Gallery: white-cream stone, tall arcade, taller plain block behind
@@ -2034,6 +2036,12 @@ function startJ3(){if(!T)return;const cv=$('jx3'),tod=todOf(hr),eve=tod!=='day',
   roads.forEach(r=>{const w=r.w,n=r.p.length;ribbon(pv,r.p,w+7,-.2,9);ribbon(rp,r.p,w,.06,9);
     r.p.forEach((q,i)=>{const end=i===0||i===n-1;if(!end){const a=r.p[i-1],b=r.p[i+1],d=Math.abs(Math.atan2(b[1]-q[1],b[0]-q[0])-Math.atan2(q[1]-a[1],q[0]-a[0]));if(Math.min(d,6.2832-d)<.2)return;}disc(rp,q[0],q[1],w/2,.06);if(end)disc(pv,q[0],q[1],(w+7)/2,-.2);});});
   
+  // Republic Square: traffic circles the oval. The street data has only the two long sides of the ring, so the two curved ends are added here from OpenStreetMap's roundabout (extract of 4 Dec 2026), and no automatic join may cut across the oval.
+  const RSQ={x:15334.2,y:-9594.3,ux:.673,uy:-.74,a:52,b:17.5},inRsq=q=>{const dx=q[0]-RSQ.x,dy=q[1]-RSQ.y,u=(dx*RSQ.ux+dy*RSQ.uy)/(RSQ.a+4),v=(dx*RSQ.uy-dy*RSQ.ux)/(RSQ.b+4);return u*u+v*v<1;};
+  {const near=(k,i,x,y)=>{const r=roads[k];if(!r)return false;const q=r.p[i<0?r.p.length-1:0];return Math.hypot(q[0]-15300-x,q[1]+9600-y)<12;};
+    if(near(5113,0,80,-6)&&near(5113,-1,22,55)&&near(6120,0,-6,14)&&near(6120,-1,43,-40))[[6120,[[22,55],[17,59],[13,61],[4,59],[-4,56],[-10,51],[-13,45],[-16,37],[-16,28],[-13,22],[-6,14]]],[5113,[[43,-40],[47,-44],[54,-46],[61,-47],[69,-45],[77,-41],[81,-37],[86,-29],[88,-21],[86,-15],[84,-9],[80,-6]]]].forEach(a=>{
+      const r=roads[a[0]],raw=a[1].map(q=>[q[0]+15300,q[1]-9600]),pts=[];for(let i=0;i+1<raw.length;i++){const A=raw[i],B=raw[i+1],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/5));for(let s=0;s<n;s++)pts.push([A[0]+(B[0]-A[0])*s/n,A[1]+(B[1]-A[1])*s/n]);}pts.push(raw[raw.length-1]);
+      const w=r.w,c=[0];for(let s=1;s<pts.length;s++)c.push(c[s-1]+Math.hypot(pts[s][0]-pts[s-1][0],pts[s][1]-pts[s-1][1]));ribbon(pv,pts,w+7,-.2,9);ribbon(rp,pts,w,.06,9);for(let s=1;s<pts.length-1;s++)disc(rp,pts[s][0],pts[s][1],w/2,.06);conns.push({cum:{p:pts,c,L:c[c.length-1]},r,x:pts[0][0],y:pts[0][1]});});}
   // where street ends meet, join them with a patch of asphalt and pavement (the street data stops at each junction's edge)
   {const E=[];roads.forEach(r=>{const w=r.w,n=r.p.length;[[r.p[0],r.p[1]],[r.p[n-1],r.p[n-2]]].forEach(q=>{const dx=q[0][0]-q[1][0],dy=q[0][1]-q[1][1],l=Math.hypot(dx,dy)||1;E.push({x:q[0][0],y:q[0][1],nx:-dy/l,ny:dx/l,w,r,s:q[0]===r.p[0]});});});
     const CS=20,cell={},par=E.map((_,i)=>i),find=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i;};E.forEach((e,i)=>{const k=Math.floor(e.x/CS)+','+Math.floor(e.y/CS);(cell[k]||(cell[k]=[])).push(i);});
@@ -2052,6 +2060,7 @@ function startJ3(){if(!T)return;const cv=$('jx3'),tod=todOf(hr),eve=tod!=='day',
         c.slice(0,3).forEach(q=>{if(q[0]>lim)return;const j=q[1],o=E[j],key=i<j?i+'_'+j:j+'_'+i;if(done.has(key))return;done.add(key);if(find(i)===find(j)&&okG[find(i)])return;
           const L=q[0],k=L*.36,ax=e.x+dx*k,ay=e.y+dy*k,bx=o.x+o.ny*k,by=o.y-o.nx*k,n=Math.max(2,Math.ceil(L/8)),pts=[],w=(e.w+o.w)/2;
           for(let s=0;s<=n;s++){const u=s/n,m=1-u;pts.push([m*m*m*e.x+3*m*m*u*ax+3*m*u*u*bx+u*u*u*o.x,m*m*m*e.y+3*m*m*u*ay+3*m*u*u*by+u*u*u*o.y]);}
+          if(pts.some(inRsq))return;
           ribbon(pv,pts,w+7,-.2,9);ribbon(rp,pts,w,.06,9);if(e.s!==o.s){const pp=e.s?pts.slice().reverse():pts,c=[0];for(let s=1;s<pp.length;s++)c.push(c[s-1]+Math.hypot(pp[s][0]-pp[s-1][0],pp[s][1]-pp[s-1][1]));conns.push({cum:{p:pp,c,L:c[c.length-1]},r:e.s?o.r:e.r,x:pp[0][0],y:pp[0][1]});}for(let s=1;s<n;s++)disc(rp,pts[s][0],pts[s][1],w/2,.06);gapN++;});});window.__gapN=gapN;}}
   const kp=[],pdp=[],QP2=a=>{const q=[];for(let i=0;i<a.length;i+=2)q.push([a[i],-a[i+1]]);return q;};(GN.k||[]).forEach(a=>{try{flatTris(kp,QP2(a),-.1);}catch(e){}});(GN.pd||[]).forEach(a=>{try{flatTris(pdp,QP2(a),-.08);}catch(e){}});
   GR.g.forEach(p=>{try{flatTris(gp,p,-.2);}catch(e){}});GR.w.forEach(p=>{try{flatTris(wp,p,-.14);}catch(e){}});GR.r.forEach(r=>ribbon(wp,r.p,r.w,-.14));
