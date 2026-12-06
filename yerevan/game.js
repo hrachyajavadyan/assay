@@ -1011,6 +1011,26 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),eve=false,night=fal
     W.road=(x,y)=>{const i=Math.round(x/10),j=Math.round(y/10);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)if(W.rs.has((i+a)+','+(j+c)))return true;return false;};B.forEach((b,i)=>{const k=Math.floor(b.p[0][0]/TS)+','+Math.floor(b.p[0][1]/TS);(W.idx[k]||(W.idx[k]=[])).push(i);});}
   const tiles={};
   const MG={w0:'wA',w1:'wA',w2:'wA',w4:'wA',w5:'wA',r0:'rB',r1:'rB',r2:'rB',r3:'rB',r5:'pl',cor:'pl',box:'pl',door:'pl',slab:'pl'};
+  // roof edge detail, generated from the footprint (no data): corner point moved d metres out (d<0: in) along the mitre, capped at sharp corners
+  const offC=(Q,i,d)=>{const n=Q.length,a=Q[(i+n-1)%n],b=Q[i],c=Q[(i+1)%n],l1=Math.hypot(b[0]-a[0],b[1]-a[1])||1,l2=Math.hypot(c[0]-b[0],c[1]-b[1])||1,n1x=(b[1]-a[1])/l1,n1y=-(b[0]-a[0])/l1,n2x=(c[1]-b[1])/l2,n2y=-(c[0]-b[0])/l2;let mx=n1x+n2x,my=n1y+n2y;const k=1/Math.max(.05,1+n1x*n2x+n1y*n2y);mx*=k;my*=k;const ml=Math.hypot(mx,my);if(ml>2.5){mx*=2.5/ml;my*=2.5/ml;}return [b[0]+mx*d,b[1]+my*d];};
+  // a cornice slab band under the roof (h>=9), a parapet with a cap round flat roofs, a thin band over the shop floor of stone buildings. Game rule sizes: parapet 0.55 m (low), 0.8 m, 0.9 m (h>=26); 0.25 m thick; cornice 0.4 m out.
+  // Parts go into the existing merged buckets: 'cor' (merged into 'pl', stone trim colour) and 'pl' itself with the building's wall colour per vertex, so draw calls do not change.
+  const PCOL={},trimC=new T.Color();
+  function roofTrim(acc,put,pts0,bi,h,zb,base,wm,ar){const Q=[];for(const q of pts0){const p=Q[Q.length-1];if(!p||Math.hypot(q[0]-p[0],q[1]-p[1])>.3)Q.push(q);}if(Q.length>2&&Math.hypot(Q[0][0]-Q[Q.length-1][0],Q[0][1]-Q[Q.length-1][1])<=.3)Q.pop();const n=Q.length;if(n<3)return;
+    const A2=Math.abs(ar)/2,C=put('cor'),Z=z=>z+zb,V=(A,x,y,z)=>{A.p.push(x,y,z);A.u.push(0,0);},
+      vq=(A,p,q,z0,z1)=>{V(A,p[0],p[1],z0);V(A,q[0],q[1],z0);V(A,q[0],q[1],z1);V(A,p[0],p[1],z0);V(A,q[0],q[1],z1);V(A,p[0],p[1],z1);},
+      hq=(A,p,q,r,s,z)=>{V(A,p[0],p[1],z);V(A,q[0],q[1],z);V(A,r[0],r[1],z);V(A,p[0],p[1],z);V(A,r[0],r[1],z);V(A,s[0],s[1],z);};
+    let mx=0,my=0;for(const q of pts0){mx+=q[0];my+=q[1];}mx/=pts0.length;my/=pts0.length;
+    const pitched=!LMI[bi]&&h<9&&pts0.length<=8&&Math.abs(ar)<900&&inPoly(mx,my,pts0),stone=/^w[0-5]$/.test(wm);
+    // cornice: front and underside of a 0.45 m slab band sticking 0.4 m out at the top floor (the material is two-sided, so from above the underside reads as the ledge)
+    if(h>=9){const O=[];for(let i=0;i<n;i++)O.push(offC(Q,i,.4));const z0=Z(h-.45),z1=Z(h);for(let i=0;i<n;i++){const j=(i+1)%n;vq(C,O[i],O[j],z0,z1);hq(C,O[i],Q[i],Q[j],O[j],z0);}}
+    // band over the shop floor of stone buildings: front and underside, 0.15 m out
+    if(base&&stone){const O=[];for(let i=0;i<n;i++)O.push(offC(Q,i,.15));const z0=Z(base-.05),z1=Z(base+.25);for(let i=0;i<n;i++){const j=(i+1)%n;vq(C,O[i],O[j],z0,z1);hq(C,O[i],Q[i],Q[j],O[j],z0);}}
+    // parapet on flat roofs (not on pitched house roofs, not on tiny sheds): a face in the wall colour and a cap 5 cm proud of it; no separate inner face (the two-sided outer face shows from inside)
+    if(pitched||h<5||A2<40||LMI[bi])return;const P=h>=26?.9:h>=9?.8:.55,I=[];for(let i=0;i<n;i++)I.push(offC(Q,i,-.25));
+    let cl=PCOL[wm];if(!cl){trimC.set(wm==='w6'?'#9aa1a6':/^w\d$/.test(wm)?WCL[+wm[1]]:'#cfc4b2').convertSRGBToLinear();cl=PCOL[wm]=[trimC.r,trimC.g,trimC.b];}
+    const L=acc.pl||(acc.pl={p:[],u:[],k:[]}),n0=L.p.length/3,E=[];for(let i=0;i<n;i++){const j=(i+1)%n;vq(L,Q[i],Q[j],Z(h),Z(h+P-.12));E.push(offC(Q,i,.05));}for(let v=n0;v<L.p.length/3;v++)L.k.push(cl[0],cl[1],cl[2]);
+    for(let i=0;i<n;i++){const j=(i+1)%n;vq(C,E[i],E[j],Z(h+P-.12),Z(h+P));hq(C,E[i],E[j],I[j],I[i],Z(h+P));}}
   function buildTile(k){const list=W.idx[k]||[],acc={},grp=new T.Group(),put=m=>acc[m]||(acc[m]={p:[],u:[]});
     for(const bi of list){if(hid[bi])continue;const b=B[bi],n=b.p.length,cn=CM[bi],h=cn?Math.max(4,cn.tg*cn.pr):b.h;let ar=0;for(let i=0;i<n;i++){const a=b.p[i],c=b.p[(i+1)%n];ar+=a[0]*c[1]-c[0]*a[1];}let zb=0;if(DEM){zb=1e9;for(const q of b.p)zb=Math.min(zb,HT(q[0],q[1]));}const pts=ar<0?b.p.slice().reverse():b.p,wm=cn?'wc':LMI[bi]?'ws':'w'+(h>52?6:h>26?(bi%3?7:bi%6):bi%6),base=(h>=9&&!LMI[bi]&&!cn)?3.5:0;let d=0;
       for(let i=0;i<n;i++){const a=pts[i],c=pts[(i+1)%n],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l<.05)continue;
@@ -1018,7 +1038,8 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),eve=false,night=fal
         if(base){seg('shop',0,base,3.5);seg(wm,base,h,12.8);}else if(cn&&h>9){seg('wc',0,h-6,12.8);seg('net',h-6,h+1.2,6);}else seg(wm,0,h,12.8);if(!cn&&h>=5){const O=put('ao'),ox=(c[1]-a[1])/l,oy=-(c[0]-a[0])/l,z0=zb+LZ+.2,g=2.8,k=h>=9?.34:.24,V=(x,y,z,al)=>{O.p.push(x,y,z);(O.c||(O.c=[])).push(.08,.05,.1,al);};
           V(a[0],a[1],z0,k);V(c[0],c[1],z0,k);V(c[0]+ox*g,c[1]+oy*g,z0,0);V(a[0],a[1],z0,k);V(c[0]+ox*g,c[1]+oy*g,z0,0);V(a[0]+ox*g,a[1]+oy*g,z0,0);
           const e=.06,wh=Math.min(3.2,h*.4);V(a[0]+ox*e,a[1]+oy*e,z0,k);V(c[0]+ox*e,c[1]+oy*e,z0,k);V(c[0]+ox*e,c[1]+oy*e,z0+wh,0);V(a[0]+ox*e,a[1]+oy*e,z0,k);V(c[0]+ox*e,c[1]+oy*e,z0+wh,0);V(a[0]+ox*e,a[1]+oy*e,z0+wh,0);for(let q=0;q<12;q++)O.u.push(0,0);}
-        if(!cn&&h>=9){const C=put('cor'),ox=(c[1]-a[1])/l*.55,oy=-(c[0]-a[0])/l*.55,z0=h+zb-.9,z1=h+zb+.5;C.p.push(a[0]+ox,a[1]+oy,z0,c[0]+ox,c[1]+oy,z0,c[0]+ox,c[1]+oy,z1,a[0]+ox,a[1]+oy,z0,c[0]+ox,c[1]+oy,z1,a[0]+ox,a[1]+oy,z1,a[0]+ox,a[1]+oy,z1,c[0]+ox,c[1]+oy,z1,c[0],c[1],z1,a[0]+ox,a[1]+oy,z1,c[0],c[1],z1,a[0],a[1],z1);for(let q=0;q<12;q++)C.u.push(0,0);}d+=l;}
+        d+=l;}
+      if(!cn)roofTrim(acc,put,pts,bi,h,zb,base,wm,ar);
       if(QLV>0&&!cn&&!LMI[bi]&&h>=5){const F=(A,x0,y0,ux,uy,ox,oy,v,uv)=>{for(const i of [0,1,2,0,2,3]){const q=v[i];A.p.push(x0+ux*q[0]+ox*q[1],y0+uy*q[0]+oy*q[1],q[2]);A.u.push(uv?uv[i][0]:0,uv?uv[i][1]:0);}},
           BX=(m,x0,y0,ux,uy,ox,oy,s0,s1,o0,o1,z0,z1,tex)=>{const A=put(m),v0=(z0-zb)/3.2,v1=(z1-zb)/3.2;F(A,x0,y0,ux,uy,ox,oy,[[s0,o1,z0],[s1,o1,z0],[s1,o1,z1],[s0,o1,z1]],tex&&[[0,v0],[1,v0],[1,v1],[0,v1]]);F(A,x0,y0,ux,uy,ox,oy,[[s0,o0,z0],[s0,o1,z0],[s0,o1,z1],[s0,o0,z1]],tex&&[[0,v0],[.28,v0],[.28,v1],[0,v1]]);F(A,x0,y0,ux,uy,ox,oy,[[s1,o1,z0],[s1,o0,z0],[s1,o0,z1],[s1,o1,z1]],tex&&[[.72,v0],[1,v0],[1,v1],[.72,v1]]);F(A,x0,y0,ux,uy,ox,oy,[[s0,o0,z1],[s0,o1,z1],[s1,o1,z1],[s1,o0,z1]],null);};
         const apt=h>=11&&h<=58&&Math.abs(ar)/2>=160,glz=bi%3!==0;let nst=0,lw=null,ll=0,dd=0,mx=0,my=0;for(const q of pts){mx+=q[0];my+=q[1];}mx/=n;my/=n;
@@ -1028,15 +1049,15 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),eve=false,night=fal
           dd+=l;}
         // entrances with a canopy along the longest wall
         if(lw&&h>=9&&ll>=14){const ne=Math.min(5,Math.max(1,Math.round(ll/22)));for(let k=0;k<ne;k++){const s=(k+.5)*ll/ne;BX('cor',lw[0][0],lw[0][1],lw[1],lw[2],lw[3],lw[4],s-1.4,s+1.4,0,1.7,zb+2.75,zb+2.93,0);F(put('door'),lw[0][0],lw[0][1],lw[1],lw[2],lw[3],lw[4],[[s-.75,.07,zb+LZ],[s+.75,.07,zb+LZ],[s+.75,.07,zb+2.3],[s-.75,.07,zb+2.3]],null);}}
-        // roof: stair heads and vents on flat roofs, a mast on towers, a chimney on houses
-        if(lw){const hip=h<9&&n<=8&&Math.abs(ar)<900,RB=(dx,dy,sx,sy,sz)=>{const x=mx+lw[1]*dx+lw[3]*dy,y=my+lw[2]*dx+lw[4]*dy;if(inPoly(x,y,pts))BX('box',x,y,lw[1],lw[2],lw[3],lw[4],-sx/2,sx/2,-sy/2,sy/2,zb+h,zb+h+sz,0);};
+        // roof: stair heads and vents on flat roofs, a mast on towers, a chimney on houses (a roof box is kept only if it clears the parapet by 0.4 m on every side)
+        if(lw){const hip=h<9&&n<=8&&Math.abs(ar)<900,RB=(dx,dy,sx,sy,sz)=>{const x=mx+lw[1]*dx+lw[3]*dy,y=my+lw[2]*dx+lw[4]*dy,ex=sx/2+.4,ey=sy/2+.4;if(inPoly(x,y,pts)&&(hip||[[1,1],[1,-1],[-1,1],[-1,-1]].every(e=>inPoly(x+lw[1]*e[0]*ex+lw[3]*e[1]*ey,y+lw[2]*e[0]*ex+lw[4]*e[1]*ey,pts))))BX('box',x,y,lw[1],lw[2],lw[3],lw[4],-sx/2,sx/2,-sy/2,sy/2,zb+h,zb+h+sz,0);};
           if(hip){if(Math.abs(ar)/2>60)RB(ll*.16,0,.7,.7,2.4);}else if(h>=9){const m=Math.min(4,Math.round(ll/24));for(let j=0;j<m;j++){const o=(j-(m-1)/2)*ll/(m+.5);if(Math.abs(o)>3)RB(o,0,3.2,2.6,2.3);}for(let j=0;j<3;j++){const q=(bi*13+j*29)%17/17-.5;RB(q*ll*.7,((bi+j*5)%7/7-.5)*5,1,1,.9);}if(h>52)RB(0,0,.5,.5,9);}}}
       if(!cn&&!LMI[bi]&&h<9&&n<=8&&Math.abs(ar)<900){let cx=0,cy=0;for(const q of pts){cx+=q[0];cy+=q[1];}cx/=n;cy/=n;if(inPoly(cx,cy,pts)){const R=put('r'+[0,4,0,5,4,0,3,4][bi%8]),rh=Math.min(3.2,1.2+Math.sqrt(Math.abs(ar)/2)*.16);for(let i=0;i<n;i++){const a=pts[i],c=pts[(i+1)%n];R.p.push(a[0]+(a[0]-cx)*.06,a[1]+(a[1]-cy)*.06,h+zb-.15,c[0]+(c[0]-cx)*.06,c[1]+(c[1]-cy)*.06,h+zb-.15,cx,cy,h+zb+rh);R.u.push(0,0,0,0,0,0);}continue;}}
       try{const R=put(cn?'slab':'r'+[1,2,1,2,1][bi%5]),tri=T.ShapeUtils.triangulateShape(pts.map(q=>new T.Vector2(q[0],q[1])),[]);for(const t of tri)for(let q=0;q<3;q++){const v=pts[t[q]];R.p.push(v[0],v[1],h+zb);R.u.push(0,0);}}catch(e){}
       // toy-city dressing (generated, not mapped): a paved lot round each building, a rooftop box on taller blocks, courtyard trees
       {const H=hullOf(pts);if(H.length>=3){const cx=H.reduce((a,q)=>a+q[0],0)/H.length,cy=H.reduce((a,q)=>a+q[1],0)/H.length,L=put(cn?'dirt':'lot'),E=H.map(q=>{const d=Math.hypot(q[0]-cx,q[1]-cy)||1;return [q[0]+(q[0]-cx)/d*4.5,q[1]+(q[1]-cy)/d*4.5];}),zl=zb+.12;
           for(let i=0;i<E.length;i++){const a=E[i],c=E[(i+1)%E.length];L.p.push(cx,cy,zl,a[0],a[1],zl,c[0],c[1],zl);L.u.push(0,0,0,0,0,0);}
-          if(h>=14&&h<60&&!LMI[bi]&&!cn&&inPoly(cx,cy,pts)){const X=put('box'),sx=3.5+bi%3,sy=3+bi%2,sz=2.2;for(let i=0;i<boxP.length;i+=3){X.p.push(cx+boxP[i]*sx,cy+boxP[i+1]*sy,h+zb+sz/2+boxP[i+2]*sz);X.u.push(0,0);}}
+          if(h>=14&&h<60&&!LMI[bi]&&!cn&&inPoly(cx,cy,pts)&&[[1,1],[1,-1],[-1,1],[-1,-1]].every(e=>inPoly(cx+e[0]*(2.15+bi%3/2),cy+e[1]*(1.9+bi%2/2),pts))){const X=put('box'),sx=3.5+bi%3,sy=3+bi%2,sz=2.2;for(let i=0;i<boxP.length;i+=3){X.p.push(cx+boxP[i]*sx,cy+boxP[i+1]*sy,h+zb+sz/2+boxP[i+2]*sz);X.u.push(0,0);}}
           let sd=bi*7919+11;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff;},nt=H.length>=4&&bi%3!==0&&!cn?1:0;
           for(let k=0;k<nt;k++){const q=H[Math.floor(rnd()*H.length)],d=Math.hypot(q[0]-cx,q[1]-cy)||1,r=9+rnd()*7,x=q[0]+(q[0]-cx)/d*r,y=q[1]+(q[1]-cy)/d*r;if(W.road(x,y))continue;const Tm=put('tree'),s=2.3+rnd()*1.4,z0=HT(x,y)+s*1.25;for(let i=0;i<ico.length;i+=3){Tm.p.push(x+ico[i]*s,y+ico[i+1]*s,z0+ico[i+2]*s*1.2);Tm.u.push(0,0);}}}}}
     // fewer draw calls: stone walls, flat roofs and small plain parts share one mesh each, colour per vertex
