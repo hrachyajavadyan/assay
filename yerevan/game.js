@@ -1383,7 +1383,7 @@ const hz=(x,y)=>HT(x+TOX,y+TOY)+LZ;
 // bridges: where a street crosses a river between steep banks, the deck runs straight from rim to rim instead of dipping to the water. BRH maps 8 m cells to deck height.
 let BRH=null,BRG=null;
 // drawing quality: 2 = desktop, 1 = phone, 0 = weak device. Starts from the kind of device and steps down by itself if frames stay slow.
-let QLV=(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<600)?1:3,QLOCK=false;try{const s=localStorage.getItem('yvGfx');if(s!==null&&+s>=0&&+s<=3){QLV=+s;QLOCK=true;}}catch(e){}
+let QLV=Math.min(screen.width,screen.height)<600?0:matchMedia('(pointer:coarse)').matches?1:3,QLOCK=false;try{const s=localStorage.getItem('yvGfx');if(s!==null&&+s>=0&&+s<=3){QLV=+s;QLOCK=true;}}catch(e){}
 // crash guard: a phone browser that runs out of memory reloads the page. Start is marked in the browser; if the mark is still there on the
 // next load (no clean 40 s run), the game starts one graphics level lower, and on the lowest level draws a smaller area.
 // phones never start above High; a saved choice is kept but drops by itself if the frame rate stays under ~15
