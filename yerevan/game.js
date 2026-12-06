@@ -2063,7 +2063,8 @@ const LIFE=(()=>{
     // driving card: shown only while driving in street view; the number is rewritten only when it changes
     {const dv=on&&!!DRV;svD.style.display=dv?'flex':'none';if(dv){if(svD._l!==lang){svD._l=lang;svD.querySelector('small').textContent=tr('km/h');svD.querySelector('button').textContent=tr('Horn');}const k=Math.round(Math.abs(DRV.v)*3.6);if(k!==svKmh){svKmh=k;svD.firstChild.firstChild.textContent=k;}}}
     if(!on||TXR)return false;
-    let mf=svJ[1],mr=svJ[0],mov=false;const K=k=>svK.has(k);if(K('w')||K('ArrowUp'))mf+=1;if(K('s')||K('ArrowDown'))mf-=1;if(K('d')||K('ArrowRight'))mr+=1;if(K('a')||K('ArrowLeft'))mr-=1;const l=Math.hypot(mf,mr);
+    let mf=svJ[1],mr=svJ[0],mov=false;const K=k=>svK.has(k);if(K('w')||K('ArrowUp'))mf+=1;if(K('s')||K('ArrowDown'))mf-=1;if(K('d')||K('ArrowRight'))mr+=1;if(K('a')||K('ArrowLeft'))mr-=1;mr=-mr; // the world's y axis is flipped against the screen: without this, pushing right moved left (reported 6 Dec)
+    const l=Math.hypot(mf,mr);
     if(DRV)return drvTick(sec,Math.max(-1,Math.min(1,mf)),Math.max(-1,Math.min(1,mr)));
     if(l>.15&&!busy&&!simPaused){if(tgt)tgt=null;if(at)hideAct();const fx=-Math.cos(WC.az),fy=-Math.sin(WC.az),rx=-Math.sin(WC.az),ry=Math.cos(WC.az);let dx=fx*mf-rx*mr,dy=fy*mf-ry*mr;const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;
       const st=6*(me.bike?1.8:1)*((me.food<8||me.energy<8)?.55:1)*(typeof wWalk==='function'?wWalk():1)*sec*Math.min(1,l),free=(x,y)=>!cellSolid(Math.floor(x/4),Math.floor(y/4))&&!(typeof J3!=="undefined"&&J3&&J3.carAt&&J3.carAt(x,y));let nx=me.x+dx*st,ny=me.y+dy*st;
