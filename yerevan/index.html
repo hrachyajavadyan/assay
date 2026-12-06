@@ -502,7 +502,7 @@ const done=()=>{document.body.classList.remove('ld');if(LT)LT.textContent='';con
 const fail=()=>{dead=true;const m='Could not load the city. Check the connection and reload.';if(boot){boot.style.opacity=1;boot.textContent=m;}if(LT)LT.textContent=m;};
 const get=f=>fetch('d/'+f[0]+'.json?v='+f[2]).then(r=>{if(!r.ok)throw 0;const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return r.text().then(s=>{got+=s.length;upd();return s;});const dec=new TextDecoder(),parts=[];const pump=()=>rd.read().then(o=>{if(o.done){parts.push(dec.decode());return parts.join('');}const c=dec.decode(o.value,{stream:true});parts.push(c);got+=c.length;upd();return pump();});return pump();}).then(s=>{document.getElementById(f[0]).textContent=s;});
 const js=(u,opt)=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=opt?ok:no;document.head.appendChild(s);});
-window.addEventListener('error',()=>{if(boot&&boot.style.opacity!=='0')fail();});upd();Promise.all(F.map(f=>get(f).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>get(f)))).concat(L.map(u=>js(u,/deck/.test(u))))).then(()=>js('game.js?v=8f6837f4')).then(done).catch(fail);})();</script>
+window.addEventListener('error',()=>{if(boot&&boot.style.opacity!=='0')fail();});upd();Promise.all(F.map(f=>get(f).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>get(f)))).concat(L.map(u=>js(u,/deck/.test(u))))).then(()=>js('game.js?v=d0c3664c')).then(done).catch(fail);})();</script>
 
 
 </body>
