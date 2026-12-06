@@ -1728,6 +1728,22 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),tod=todOf(hr),eve=t
   body.castShadow=true;CARS.forEach(m=>{m.frustumCulled=false;sc.add(m);});const CC=['#ffffff','#ff595e','#ffca3a','#8ac926','#1982c4','#ff924c','#3c4050'].map(c=>new T.Color(c)),KCC=['#f2f2f0','#f2f2f0','#e8e8e6','#c9ccd1','#b9bcc2','#8a8e96','#5b5f68','#2b2d33','#1c1d21','#1c1d21','#7c1d22','#b3262c','#1f3f73','#2f5d9c','#5a6b4a','#7a5a3c','#d8cfae'].map(c=>new T.Color(c));
   let fclock=0,fnear=[],fkey='',parkL=[],walkL=[];
   const AG=[];let AGE=null;
+  // junction nodes for the traffic agents: road ends within 14 m of each other (chained) are grouped lazily (only near the player or where an agent arrives).
+  // Game rules, not data: a node where 3+ main-street ends (class 0-1) meet gets a two-phase signal (25 s green, 3 s amber, 1 s all-red per phase, phases split by approach axis; no signal where all streets run along one axis); other nodes are first-come yield.
+  let JNT=0,JNC='';
+  const jnOf=(r,e)=>{if(r.jx&&r.jx[e])return r.jx[e];if(!AGE)return null;const q0=e?r.p[r.p.length-1]:r.p[0],mem=[[r,e]],P=[q0];r.jx=r.jx||[null,null];r.jx[e]=1;
+      for(let m=0;m<P.length&&mem.length<24;m++){const q=P[m],cx=Math.floor(q[0]/40),cy=Math.floor(q[1]/40);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const c of (AGE[(cx+i)+','+(cy+j)]||[])){if(c[0].jx&&c[0].jx[c[1]])continue;const p=c[1]?c[0].p[c[0].p.length-1]:c[0].p[0];if(Math.hypot(p[0]-q[0],p[1]-q[1])>14||mem.length>=24)continue;c[0].jx=c[0].jx||[null,null];c[0].jx[c[1]]=1;mem.push(c);P.push(p);}}
+      let sx=0,sy=0,mw=0,nm=0;P.forEach(p=>{sx+=p[0];sy+=p[1];});sx/=P.length;sy/=P.length;mem.forEach(c=>{mw=Math.max(mw,c[0].w||6);if(c[0].c<=1)nm++;});
+      const n={x:sx,y:sy,R:Math.max(5.5,Math.min(13,mw/2+3)),sig:nm>=3,off:((Math.floor(sx)*73856093^Math.floor(sy)*19349663)>>>0)%58,E:[]};let ref=null;
+      mem.forEach((c,i)=>{const rr=c[0],p=rr.p,k=p.length-1,h=c[1]?Math.atan2(p[k][1]-p[k-1][1],p[k][0]-p[k-1][0]):Math.atan2(p[0][1]-p[1][1],p[0][0]-p[1][0]);if(ref===null&&rr.c<=1)ref=h;const de=Math.hypot(P[i][0]-sx,P[i][1]-sy),en={n,r:rr,e:c[1],h,ph:0,sd:Math.max(1,n.R-de)};n.E.push(en);rr.jx[c[1]]=en;});
+      if(ref===null)ref=n.E[0].h;let r1=ref,ms=0;n.E.forEach(en=>{const v=Math.abs(Math.sin(en.h-ref));if(v>ms){ms=v;r1=en.h;}});if(ms<.34)n.sig=false;n.E.forEach(en=>{en.ph=Math.abs(Math.sin(en.h-ref))<=Math.abs(Math.sin(en.h-r1))?0:1;});return r.jx[e];};
+  // signal state for an approach: 'g', 'y' or 'r' (cycle 58 s: phase 0 green 0-25, amber 25-28, all-red 28-29; phase 1 green 29-54, amber 54-57, all-red 57-58)
+  const jnSig=en=>{const t=(JNT+en.n.off)%58,u=en.ph?t-29:t;return u>=0&&u<25?'g':u>=25&&u<28?'y':'r';};
+  // small signal heads at signal junctions near the player: dark pole+housing and one lit lamp per approach (2 instanced draw calls, no shadows)
+  const SGN=64;
+  const sgG=(()=>{const a=new T.CylinderGeometry(.07,.07,3,6).rotateX(Math.PI/2).translate(0,0,1.5).toNonIndexed(),b=new T.BoxGeometry(.32,.42,1.05).translate(0,0,3.3).toNonIndexed(),pos=[];[a,b].forEach(g=>{const s=g.attributes.position.array;for(let i=0;i<s.length;i++)pos.push(s[i]);});return geoOf(pos);})();
+  const sgP=new T.InstancedMesh(sgG,new T.MeshStandardMaterial({color:'#24272c',roughness:.7}),SGN),sgL=new T.InstancedMesh(new T.BoxGeometry(.06,.26,.26).translate(-.19,0,0),new T.MeshBasicMaterial({color:'#ffffff'}),SGN);
+  const SGC={g:new T.Color('#3dff6a'),y:new T.Color('#ffb21f'),r:new T.Color('#ff2a2a')};sgL.setColorAt(0,SGC.r);[sgP,sgL].forEach(m=>{m.frustumCulled=false;m.count=0;sc.add(m);});
   const PN=640,pB=new T.InstancedMesh(new T.CylinderGeometry(.2,.25,1.25,6).rotateX(Math.PI/2).translate(0,0,.72),new T.MeshStandardMaterial({roughness:1}),PN),pH=new T.InstancedMesh(new T.SphereGeometry(.17,8,6).translate(0,0,1.55),new T.MeshStandardMaterial({color:'#e2b596',roughness:1}),PN);
   {const pc=new T.Color();let s5=91;const rnd=()=>{s5=(s5*1103515245+12345)&0x7fffffff;return s5/0x7fffffff;};for(let i=0;i<PN;i++){pc.setHSL(rnd(),.45,.3+rnd()*.3);pB.setColorAt(i,pc);}[pB,pH].forEach(m=>{m.frustumCulled=false;m.count=0;sc.add(m);});}
   const BN=48,bBody=new T.InstancedMesh(new T.BoxGeometry(11,2.5,2.6).translate(0,0,1.75),new T.MeshStandardMaterial({color:'#b7352d',roughness:.5,metalness:.2}),BN),bGl=new T.InstancedMesh(new T.BoxGeometry(10.6,2.54,.85).translate(.1,0,2.3),new T.MeshStandardMaterial({color:'#1b2230',roughness:.2,metalness:.5}),BN),bWh=new T.InstancedMesh(new T.BoxGeometry(8,2.3,.9).translate(0,0,.45),new T.MeshStandardMaterial({color:'#15161a',roughness:.9}),BN);
@@ -1779,16 +1795,22 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),tod=todOf(hr),eve=t
           if(L>30){const np=Math.max(1,Math.round(L/(r.c<3?16:26)));for(let i=0;i<np;i++){const h=hs(i,3);walkL.push({c:r.cum,L,o:r.w/2+1.9+(h>>>3)%20/10,d0:h%1000/1000*L,v:(h%7<3?-1:1)*(1+(h>>>5)%10/16)});}}});}
 
       // traffic agents near the player (Stage 1): each car keeps its own speed, follows the car ahead, stops for the player and turns onto a joining street at the end of its street.
-      // Speeds by street class and the following rule (IDM) are game rules, not measured. Cross traffic still passes through at junctions (no signals for agents yet).
+      // Speeds by street class and the following rule (IDM) are game rules, not measured. Junction signals and yield rules for agents: see the junction rule below.
       const AGon=window.LIFEON&&WC.dist<400&&jxI<0,OB=J3.ob&&performance.now()-J3.ob.t<600?J3.ob:null,acx=OB?OB.x:WC.x,acy=OB?OB.y:WC.y,AR=PHONE?170:230;
       if(J3.drv&&window.LIFEON)put(J3.drv.x,J3.drv.y,J3.drv.h,3);
       // the life game's taxi ride (J3.taxi={x,y,h}); colour key 2627 picks the yellow taxi model (or yellow in the simple car set)
       if(J3.taxi&&window.LIFEON)put(J3.taxi.x,J3.taxi.y,J3.taxi.h,2627);
-      if(!AGon){AG.length=0;}else{
+      if(!AGon){AG.length=0;sgP.count=sgL.count=0;JNC='';}else{
         if(!AGE){AGE={};for(const r of roads){if(!r.p||r.p.length<2)continue;if(!r.cum){const c=[0];for(let i=1;i<r.p.length;i++)c.push(c[i-1]+Math.hypot(r.p[i][0]-r.p[i-1][0],r.p[i][1]-r.p[i-1][1]));r.cum={p:r.p,c:c,L:c[c.length-1]};}if(r.cum.L<12)continue;[0,1].forEach(e=>{const q=e?r.p[r.p.length-1]:r.p[0],k=Math.floor(q[0]/40)+','+Math.floor(q[1]/40);(AGE[k]||(AGE[k]=[])).push([r,e]);});}}
         const sec=Math.min(.1,dt/1000),lnOf=r=>{const ln=[3,3,2,1][r.c]||1,hw=Math.max(1.4,(r.w||6)/2-1.1);return ln>=3?[Math.min(1.6,hw),Math.min(4.2,hw)]:[Math.min(ln>=2?1.55:1.3,hw)];},
           pose=a=>{if(a.lk){const e=JXS.along(a.lk,a.d);return [e[0],e[1],e[2]];}const L=a.r.cum.L,e=JXS.along(a.r.cum,a.dir>0?a.d:L-a.d),h=e[2]+(a.dir>0?0:Math.PI);return [e[0]+Math.sin(h)*a.o,e[1]-Math.cos(h)*a.o,h];},
-          v0=r=>[13,11.5,9.5,6.5][r.c]||6.5;
+          v0=r=>[13,11.5,9.5,6.5][r.c]||6.5,
+          // next street at the end of the current one (picked early when the car nears a junction, so the junction rule knows its turn)
+          nxOf=a=>{const P=a.r.p,k=P.length-1,end=a.dir>0?P[k]:P[0],hh=a.dir>0?Math.atan2(P[k][1]-P[k-1][1],P[k][0]-P[k-1][0]):Math.atan2(P[0][1]-P[1][1],P[0][0]-P[1][0]),cx=Math.floor(end[0]/40),cy=Math.floor(end[1]/40),cand=[];
+            for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const c of (AGE[(cx+i)+','+(cy+j)]||[])){if(c[0]===a.r)continue;const q=c[1]?c[0].p[c[0].p.length-1]:c[0].p[0];if(Math.hypot(q[0]-end[0],q[1]-end[1])>28)continue;const nd=c[1]?-1:1,b={r:c[0],dir:nd,o:lnOf(c[0])[0],d:0},qq=pose(b),turn=Math.cos(qq[2]-hh);if(turn<-.2)continue;cand.push([b,qq,turn]);}
+            if(!cand.length)return null;cand.sort((u,w)=>w[2]-u[2]);const p=cand[Math.random()<.55?0:Math.floor(Math.random()*cand.length)];p.f=a.r;p.dir=a.dir;return p;},
+          // two claims on one junction fit together only from the same approach, or (at signals) from opposite approaches when neither turns left (game rule)
+          jcp=(a,d,sg)=>{const c=Math.cos(a.jh-d.jh),lt=u=>Math.sin(u.jx-u.jh)>.5;return c>.87||(sg&&c<-.87&&!lt(a)&&!lt(d));};
         // drop far cars, top up to the target count on nearby streets
         for(let i=AG.length-1;i>=0;i--){const a=AG[i];if(Math.hypot(a.x-acx,a.y-acy)>AR+40)AG.splice(i,1);}
         const AN=PHONE?16:28;let tries=0;while(AG.length<AN&&fnear.length&&tries++<12){const r=fnear[Math.floor(Math.random()*fnear.length)];if(!r.cum||r.cum.L<20)continue;const dir=Math.random()<.5?1:-1,os=lnOf(r),a={r,dir,o:os[Math.floor(Math.random()*os.length)],d:Math.random()*r.cum.L,v:0,col:(Math.random()*1e6)|0,lk:null};const q=pose(a),dd=Math.hypot(q[0]-acx,q[1]-acy);if(dd>AR||dd<(AG.inited?120:25))continue;if(AG.some(b=>Math.hypot(b.x-q[0],b.y-q[1])<9))continue;a.x=q[0];a.y=q[1];a.h=q[2];a.v=v0(r)*.6;AG.push(a);}
@@ -1797,20 +1819,34 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),tod=todOf(hr),eve=t
           const look=(x,y,len,v)=>{const dx=x-a.x,dy=y-a.y,f=dx*ch+dy*sh,l=-dx*sh+dy*ch;if(f>0&&f<gap+len&&Math.abs(l)<1.7){const g=f-len;if(g<gap){gap=g;lv=v;}}};
           for(const b of AG){if(b===a)continue;if(Math.cos(b.h-a.h)<.5)continue;look(b.x,b.y,4.6,b.v);}
           if(OB)look(OB.x,OB.y,OB.len||1.2,OB.v||0);
+          // junction rule (game rule): a car claims the junction when it reaches its braking distance and may do so only on green (or a yield junction) with no crossing car inside;
+          // otherwise the stop line is an obstacle. A car that holds a claim but stands still before its stop line (queued) gives the claim back. Amber: go only if it cannot stop at 4 m/s2. A car blocked >20 s (not by a red light) goes anyway once the junction box itself is empty, or after 40 s.
+          if(a.jn){const n=a.jn,dx=a.x-n.x,dy=a.y-n.y;if(Math.hypot(dx,dy)>n.R+4&&dx*ch+dy*sh>0||Math.hypot(dx,dy)>70)a.jn=null;else a.js='in';}
+          // safety net for any crossing car whose body is already in this car's lane ahead (any part of it in front of this car's middle) (e.g. two junctions close together, or after a yield timeout): brake for it.
+          // If each is in the other's lane, the one that would not touch the other goes first (then the earlier one in the list). Gridlock breakers (game rule): after 8 s stuck a car
+          // ignores stopped cars it would not touch; after 20 s stuck it ignores this rule for 6 s.
+          {const LA=8+a.v*a.v/5,wc=a.wc||0;let cb=false;if(wc<20)for(const b of AG){if(b===a)continue;const sn=Math.abs(Math.sin(b.h-a.h));if(sn<.5)continue;const cs=Math.abs(Math.cos(b.h-a.h)),ex=b.x-a.x,ey=b.y-a.y,f=ex*ch+ey*sh,l=-ex*sh+ey*ch,wt=1.1+2.3*sn+.95*cs,wl=wt+.6,ef=2.3*cs+.95*sn;if(f+ef<.3||f>LA||Math.abs(l)>wl)continue;
+              const cb2=Math.cos(b.h),sb2=Math.sin(b.h),f2=-ex*cb2-ey*sb2,l2=ex*sb2-ey*cb2,Tab=Math.abs(l)<wt,Gba=f2+ef>=.3&&f2<LA&&Math.abs(l2)<wl,Tba=Gba&&Math.abs(l2)<wt,lo=AG.indexOf(a)<AG.indexOf(b);if(Gba&&(Tab?Tba&&lo:Tba||lo)||wc>8&&b.v<.3&&!Tab)continue;const g=f-ef-2.8;if(g<gap){gap=Math.max(0,g);lv=0;cb=true;}}a.wc=wc>=20?(wc+sec>26?0:wc+sec):cb&&a.v<.5?wc+sec:0;}
+          if(!a.lk){const Lr=a.r.cum.L-a.d,en=Lr<70?jnOf(a.r,a.dir>0?1:0):null;if(en&&en.n&&en.n===a.jn&&a.v<.3&&Lr-en.sd-2.3>3.5)a.jn=null;if(en&&en.n&&en.n!==a.jn){const n=en.n,g=Lr-en.sd-2.3,st=n.sig?jnSig(en):'f',cd=a.v*a.v/4.8+3;let blk=false;a.jq=n;a.jg=g;if(!a.nx||a.nx.f!==a.r||a.nx.dir!==a.dir)a.nx=nxOf(a);a.jh=en.h;a.jx=a.nx?a.nx[1][2]:en.h;
+            for(const b of AG)if(b!==a&&b.jn===n&&!jcp(a,b,n.sig)){blk=true;break;}
+            const ok=!blk&&(st==='g'||st==='f'||(st==='y'&&g<a.v*a.v/8));if(!ok&&st!=='r'&&a.v<.5&&g<6)a.wt=(a.wt||0)+sec;else if(ok)a.wt=0;
+            if(g<-.5||(ok&&g<cd)||(st!=='r'&&(a.wt>40||a.wt>20&&!AG.some(b=>b!==a&&b.jn===n&&Math.hypot(b.x-n.x,b.y-n.y)<n.R)))){a.jn=n;a.jt=JNT+AG.indexOf(a)*1e-4;a.wt=0;a.js='in';}else{a.js=st==='f'?(blk?'wait':'yield'):(blk&&st==='g'?'wait':st.toUpperCase());if(!ok&&g<gap){gap=Math.max(0,g);lv=0;}}}else if(!a.jn)a.js='free';}
           const V0=a.lk?7:v0(a.r),s0=2.2,Tt=1.2,am=1.6,bc=2.4,ss=s0+Math.max(0,a.v*Tt+a.v*(a.v-lv)/(2*Math.sqrt(am*bc))),g=Math.max(.1,gap),acc=am*(1-Math.pow(a.v/V0,4)-Math.pow(ss/g,2));
           a.v=Math.max(0,Math.min(V0*1.05,a.v+Math.max(-9,acc)*sec));if(gap<.6)a.v=0;a.d+=a.v*sec;
           const Lc=a.lk?a.lk.L:a.r.cum.L;
           if(a.d>=Lc){if(a.lk){a.d-=Lc;a.lk=null;}else{
-              const end=a.dir>0?a.r.p[a.r.p.length-1]:a.r.p[0],cx=Math.floor(end[0]/40),cy=Math.floor(end[1]/40),cand=[];
-              for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const c of (AGE[(cx+i)+','+(cy+j)]||[])){if(c[0]===a.r)continue;const q=c[1]?c[0].p[c[0].p.length-1]:c[0].p[0];if(Math.hypot(q[0]-end[0],q[1]-end[1])>28)continue;const nd=c[1]?-1:1,b={r:c[0],dir:nd,o:lnOf(c[0])[0],d:0},qq=pose(b),turn=Math.cos(qq[2]-a.h);if(turn<-.2)continue;cand.push([b,qq,turn]);}
-              if(!cand.length){a.dead=1;continue;}
-              cand.sort((u,w)=>w[2]-u[2]);const pick=cand[Math.random()<.55?0:Math.floor(Math.random()*cand.length)],b=pick[0],B=pick[1],dl=Math.hypot(B[0]-a.x,B[1]-a.y),C=[a.x+ch*dl*.5,a.y+sh*dl*.5],pts=[];
+              const pick=a.nx&&a.nx.f===a.r&&a.nx.dir===a.dir?a.nx:nxOf(a);a.nx=null;if(!pick){a.dead=1;continue;}const b=pick[0],B=pick[1],dl=Math.hypot(B[0]-a.x,B[1]-a.y),C=[a.x+ch*dl*.5,a.y+sh*dl*.5],pts=[];
               for(let k=0;k<=6;k++){const t=k/6,u=1-t;pts.push([u*u*a.x+2*u*t*C[0]+t*t*B[0],u*u*a.y+2*u*t*C[1]+t*t*B[1]]);}
               const cc=[0];for(let k=1;k<pts.length;k++)cc.push(cc[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
               a.r=b.r;a.dir=b.dir;a.o=b.o;a.d=0;a.lk=cc[6]>.5?{p:pts,c:cc,L:cc[6]}:null;}}
           const q=pose(a);a.x=q[0];a.y=q[1];a.h=q[2];}
         for(let i=AG.length-1;i>=0;i--)if(AG[i].dead)AG.splice(i,1);
-        for(const a of AG)put(a.x,a.y,a.h,a.col);}
+        for(const a of AG)put(a.x,a.y,a.h,a.col);
+        // signal heads: the list of signal approaches near the player is rebuilt when the player moves 80 m; lamps change colour every frame
+        JNT+=sec;J3.jt=JNT;{const ck=Math.round(acx/80)+','+Math.round(acy/80);if(ck!==JNC){JNC=ck;const L=[],cx=Math.floor(acx/40),cy=Math.floor(acy/40);for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)for(const c of (AGE[(cx+i)+','+(cy+j)]||[])){const en=jnOf(c[0],c[1]);if(!en||!en.n||!en.n.sig||L.length>=SGN||L.includes(en)||Math.hypot(en.n.x-acx,en.n.y-acy)>170)continue;
+            if(!en.hp){const r=en.r,Lr=r.cum.L,e=JXS.along(r.cum,en.e?Math.max(0,Lr-en.sd):Math.min(Lr,en.sd)),o=(r.w||6)/2+.9,x=e[0]+Math.sin(en.h)*o,y=e[1]-Math.cos(en.h)*o;en.hp=[x,y,RL(x,y,-Math.sin(en.h),Math.cos(en.h),12)+LZ];}L.push(en);}
+          J3.jl=L;L.forEach((en,i)=>{dm.position.set(en.hp[0],en.hp[1],en.hp[2]);dm.rotation.set(0,0,en.h);dm.scale.set(1,1,1);dm.updateMatrix();sgP.setMatrixAt(i,dm.matrix);});sgP.count=L.length;sgP.instanceMatrix.needsUpdate=true;}
+          const L=J3.jl||[];L.forEach((en,i)=>{const s=jnSig(en);dm.position.set(en.hp[0],en.hp[1],en.hp[2]+(s==='r'?3.62:s==='y'?3.3:2.98));dm.rotation.set(0,0,en.h);dm.scale.set(1,1,1);dm.updateMatrix();sgL.setMatrixAt(i,dm.matrix);sgL.setColorAt(i,SGC[s]);});sgL.count=L.length;sgL.instanceMatrix.needsUpdate=true;if(sgL.instanceColor)sgL.instanceColor.needsUpdate=true;}}
       const agIn=(x,y)=>AGon&&(x-acx)*(x-acx)+(y-acy)*(y-acy)<AR*AR;
       const i0=scn();for(const r of fnear){const dg=digit(S(i0).speeds,r.k,t);if(dg<0)continue;const v=Math.max(1,(dg+.5)/10*D.ff[r.k]/3.6),f=flowOf(i0,r.k)*profAt(hr);if(f<40)continue;const lanes=[3,3,2,1][r.c],L=r.cum.L,sp=Math.max(7.5/lanes,Math.min(400,v*3600/f)),NN=Math.min(70,Math.floor(L/sp));
         // buses on the main streets, in the kerb lane (generated: one about every 420 m, not real routes or timetables)
