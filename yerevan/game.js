@@ -2017,14 +2017,14 @@ const LIFE=(()=>{
     if(sp&&!busy){adv(sec*sp);}
     let moving=svTick(sec);if(tgt&&sp&&!busy){let st=7*(me.bike?1.8:1)*((me.food<8||me.energy<8)?.55:1)*sec*Math.min(2,sp*1.4);
       while(st>0&&tgt.P.length){const w=tgt.P[0],dx=w[0]-me.x,dy=w[1]-me.y,d=Math.hypot(dx,dy);if(d<=st){me.x=w[0];me.y=w[1];st-=d;tgt.P.shift();if(d>.01)me.hd=Math.atan2(dy,dx);}else{me.x+=dx/d*st;me.y+=dy/d*st;me.hd=Math.atan2(dy,dx);st=0;}moving=true;}
-      walkPh+=sec*9;if(tgt.P.length===0)arrive();}
-    if(moving){const dd=Math.hypot(me.x-lastP[0],me.y-lastP[1]);if(dd<60){prog('walk',dd);if(me.dy)me.dy.m+=dd;}}lastP=[me.x,me.y];
+      if(tgt.P.length===0)arrive();}
+    if(moving){const dd=Math.hypot(me.x-lastP[0],me.y-lastP[1]);if(dd<60)walkPh+=dd*6.2832/(4*.66*figS*.58)*(me.bike?.45:1);if(dd<60){prog('walk',dd);if(me.dy)me.dy.m+=dd;}}lastP=[me.x,me.y];
     if(bike)bike.visible=!!me.bike&&moving;if(moving){stepT-=sec;if(stepT<=0){stepT=me.bike?.5:.32;snd('step');}}
     const idle=Math.sin(performance.now()/900)*.04,sw=moving?Math.sin(walkPh)*.7:0;limb(legs,arms,walkPh,moving&&!me.bike,idle);if(me.bike&&moving){legs[0].rotation.y=-.9+Math.sin(walkPh)*.5;legs[1].rotation.y=-.9-Math.sin(walkPh)*.5;if(legs[0].kn){legs[0].kn.rotation.y=1.1-Math.sin(walkPh)*.5;legs[1].kn.rotation.y=1.1+Math.sin(walkPh)*.5;arms[0].rotation.y=arms[1].rotation.y=-.9;arms[0].el.rotation.y=arms[1].el.rotation.y=-.5;}}if(body&&body.hd)body.hd.rotation.z=moving?0:Math.sin(performance.now()/2300)*.3;arms[0].rotation.x=-.07;arms[1].rotation.x=.07;if(body){body.rotation.y=moving?.07+Math.sin(walkPh)*.03:0;body.position.z=moving?Math.abs(Math.sin(walkPh))*.04:idle*.2;}if(blob)blob.scale.setScalar(moving?.85+Math.abs(Math.cos(walkPh))*.15:1);g.position.z=gz(me.x,me.y)+(moving?Math.abs(Math.sin(walkPh))*.06:0);
     g.position.x=me.x;g.position.y=me.y;let da=me.hd-g.rotation.z;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;g.rotation.z+=da*Math.min(1,sec*10);ring.position.set(me.x,me.y,gz(me.x,me.y)+.25);
-    const sc=Math.max(1,WC.dist/160);ring.scale.setScalar(sc);if(arrow){arrow.visible=!making;arrow.scale.setScalar(sc);arrow.position.z=2.3+sc*1.1+Math.sin(performance.now()/260)*.15;}
+    figS=1.05+.85*Math.min(1,Math.max(0,(WC.dist-20)/60));g.scale.setScalar(figS);const sc=Math.max(1,WC.dist/160)*figS/1.9;ring.scale.setScalar(sc);if(arrow){arrow.visible=!making&&!(svOn()&&WC.dist<20);arrow.scale.setScalar(sc);arrow.position.z=2.3+sc*1.1+Math.sin(performance.now()/260)*.15;}
     sprites.forEach(s=>{if(s.visible){const big=s.poi.k>=4||s.poi.demo,k=Math.max(WC.dist<45?2.3:5,WC.dist*.085)*(big?1.3:1);{const pk=fx&&fx.pop>0&&s.poi===at?1.25:1;s.scale.set(k*.8*pk,k*pk,1);}s.material.opacity=making||(WC.dist>340&&!big)||(WC.dist<45&&Math.hypot(s.poi.x-me.x,s.poi.y-me.y)<8)?0:1;s.material.transparent=true;}});
-    pplTick();fxTick(sec);if(svOn())svCam(sec,moving);else if(follow){const k=Math.min(1,sec*4);WC.x+=(me.x-WC.x)*k;WC.y+=(me.y-WC.y)*k;}
+    pplTick();fxTick(sec);lens();if(svOn())svCam(sec,moving);else if(follow){const k=Math.min(1,sec*4);WC.x+=(me.x-WC.x)*k;WC.y+=(me.y-WC.y)*k;}
     sprT-=sec;if(sprT<=0){sprT=1;nearby();if(!room&&!making)for(const p of POI){if(p.k<4&&Math.abs(p.x-me.x)<28&&Math.abs(p.y-me.y)<28&&Math.hypot(p.x-me.x,p.y-me.y)<28)seen(p,true);}{const w=(me.min<390||me.min>=1290)?22:me.min>=1140?18:8;if(wantHr<0)wantHr=w;if(w!==wantHr&&(room||busy||!tgt)){wantHr=w;if(hr!==w){hr=w;if(quiet()&&!room&&!busy)say(tr('The light is changing…'));setTimeout(()=>{try{startJ3();}catch(e){}},350);}}}chk();areaTick();aim();draw();}
     saveT+=sec;if(saveT>5){saveT=0;save();}}
   function adv(min){me.min+=min;if(me.min>=1440){me.min-=1440;me.day++;newDay();}const h=min/60;me.food=clamp(me.food-4*h);me.energy=clamp(me.energy-2.5*h);me.fun=clamp(me.fun-3*h);}
@@ -2290,8 +2290,8 @@ const LIFE=(()=>{
   function pplPlace(){PPL.concat([TOURP]).forEach(o=>{const P=o.per,f=P.home?freeNear(me.home[0]+15,me.home[1]+9):P.id==='tour'?freeNear(15322,-9560):freeNear(P.at[0],P.at[1]);o.x=f[0];o.y=f[1];if(o.g)o.g.position.set(o.x,o.y,gz(o.x,o.y));});}
   function pplAttach(){PPL.concat([TOURP]).forEach(o=>{const M=mkBody(o.per.look);o.g=M.B;o.am=M.am;o.g.scale.setScalar(o.per.kid?1.35:1.9);J3.scene.add(o.g);});pplPlace();
     tArr=new T.Mesh(new T.ConeGeometry(.55,1.5,3),new T.MeshBasicMaterial({color:'#c8553d',depthTest:false}));tArr.renderOrder=32;tArr.visible=false;J3.scene.add(tArr);}
-  function pplTick(){const t=performance.now()/1000;PPL.concat([TOURP]).forEach((o,i)=>{if(!o.g)return;const d=Math.hypot(o.x-me.x,o.y-me.y);o.g.visible=d<500&&!making&&!(o.tour&&!tourOn());if(!o.g.visible)return;if(d<30){let a=Math.atan2(me.y-o.y,me.x-o.x),da=a-o.g.rotation.z;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;o.g.rotation.z+=da*.08;}o.am[1].rotation.y=d<14?-2.5:Math.sin(t*1.1+i)*.05;if(o.am[1].el){o.am[1].el.rotation.y=d<14?-.7+Math.sin(t*7+i)*.45:-.15;o.am[0].el.rotation.y=-.15;o.g.hd.rotation.z=d<30?0:Math.sin(t*.4+i*2)*.4;}});
-    if(tArr){const a=aimP,sc=Math.max(1,WC.dist/160);if(a&&!making&&!room&&Math.hypot(a[0]-me.x,a[1]-me.y)>18){const an=Math.atan2(a[1]-me.y,a[0]-me.x),r=2.9*sc+Math.sin(t*5)*.15;tArr.visible=true;tArr.position.set(me.x+Math.cos(an)*r,me.y+Math.sin(an)*r,gz(me.x,me.y)+.5);tArr.rotation.set(0,0,an-Math.PI/2);tArr.scale.setScalar(sc);}else tArr.visible=false;}}
+  function pplTick(){const t=performance.now()/1000;PPL.concat([TOURP]).forEach((o,i)=>{if(!o.g)return;const d=Math.hypot(o.x-me.x,o.y-me.y);o.g.visible=d<500&&!making&&!(o.tour&&!tourOn());o.g.scale.setScalar((o.per.kid?1.35:1.9)*figS/1.9);if(!o.g.visible)return;if(d<30){let a=Math.atan2(me.y-o.y,me.x-o.x),da=a-o.g.rotation.z;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;o.g.rotation.z+=da*.08;}o.am[1].rotation.y=d<14?-2.5:Math.sin(t*1.1+i)*.05;if(o.am[1].el){o.am[1].el.rotation.y=d<14?-.7+Math.sin(t*7+i)*.45:-.15;o.am[0].el.rotation.y=-.15;o.g.hd.rotation.z=d<30?0:Math.sin(t*.4+i*2)*.4;}});
+    if(tArr){const a=aimP,sc=Math.max(WC.dist<20?.32:1,WC.dist/160);if(a&&!making&&!room&&Math.hypot(a[0]-me.x,a[1]-me.y)>18){const an=Math.atan2(a[1]-me.y,a[0]-me.x),r=2.9*sc+Math.sin(t*5)*.15;tArr.visible=true;tArr.position.set(me.x+Math.cos(an)*r,me.y+Math.sin(an)*r,gz(me.x,me.y)+.5);tArr.rotation.set(0,0,an-Math.PI/2);tArr.scale.setScalar(sc);}else tArr.visible=false;}}
   const tourOn=()=>level()>=5&&!(me.tour&&me.tour.day===me.day&&me.tour.ok);
   // where the small red arrow points: the tour's next landmark, else the story's next step (its spot, or the nearest marker of the kind it needs)
   function aim(){aimP=null;if(me.tour&&me.tour.day===me.day&&!me.tour.ok){const i=me.tour.d[0]?1:0,a=ALB[me.tour.t[i]];if(a){aimP=[a[3],a[4]];return;}}
@@ -2399,7 +2399,7 @@ const LIFE=(()=>{
     if(fx.fnt){const near2=Math.hypot(fx.fnt[0]-me.x,fx.fnt[1]-me.y)<600&&!room;fx.spray.visible=near2;if(near2){const a=fx.spray.geometry.attributes.position.array,z0=gz(fx.fnt[0],fx.fnt[1]);for(let i=0;i<60;i++){const u=(t*.55+i*.137)%1,an=i*2.399,r=1.5+(i%5)*1.6+u*1.2;a[i*3]=fx.fnt[0]+Math.cos(an)*r;a[i*3+1]=fx.fnt[1]+Math.sin(an)*r;a[i*3+2]=z0+.3+16*u*(1-u);}fx.spray.geometry.attributes.position.needsUpdate=true;}}}
   // ---------- street view: the camera sits behind the figure; stick or keys walk it, a drag turns the camera, a tap still walks to a spot ----------
   // me.vw: undefined or 1 = street view (his choice, 6 Dec 2026), 0 = map view. Distances and angles are ours.
-  let svK=new Set(),svJ=[0,0],svEl=.27,svDrag=0,svWas=false,svInitD=false,joy=null,svP=new Map();
+  let figS=1.9,svK=new Set(),svJ=[0,0],svEl=.4,svDrag=0,svWas=false,svInitD=false,joy=null,svP=new Map();
   const svOn=()=>me&&me.vw!==0&&!making&&!room,coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
   function svInit(){svInitD=true;const key=e=>e.key.length===1?e.key.toLowerCase():e.key;
     addEventListener('keydown',e=>{const k=key(e),a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))svK.add(k);});addEventListener('keyup',e=>svK.delete(key(e)));addEventListener('blur',()=>svK.clear());
@@ -2411,13 +2411,17 @@ const LIFE=(()=>{
   function svTick(sec){if(!ui)return false;if(!svInitD)svInit();const on=svOn();joy.style.display=on&&coarse&&!at&&!busy?'block':'none';if(!on)return false;
     let mf=svJ[1],mr=svJ[0],mov=false;const K=k=>svK.has(k);if(K('w')||K('ArrowUp'))mf+=1;if(K('s')||K('ArrowDown'))mf-=1;if(K('d')||K('ArrowRight'))mr+=1;if(K('a')||K('ArrowLeft'))mr-=1;const l=Math.hypot(mf,mr);
     if(l>.15&&!busy&&!simPaused){if(tgt)tgt=null;if(at)hideAct();const fx=-Math.cos(WC.az),fy=-Math.sin(WC.az),rx=-Math.sin(WC.az),ry=Math.cos(WC.az);let dx=fx*mf-rx*mr,dy=fy*mf-ry*mr;const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;
-      const st=7*(me.bike?1.8:1)*((me.food<8||me.energy<8)?.55:1)*sec*Math.min(1,l),free=(x,y)=>!cellSolid(Math.floor(x/4),Math.floor(y/4));let nx=me.x+dx*st,ny=me.y+dy*st;
-      if(!free(nx,ny)){if(free(nx,me.y))ny=me.y;else if(free(me.x,ny))nx=me.x;else{nx=me.x;ny=me.y;}}if(nx!==me.x||ny!==me.y){me.x=nx;me.y=ny;mov=true;svWas=true;}me.hd=Math.atan2(dy,dx);walkPh+=sec*9;}
+      const st=6*(me.bike?1.8:1)*((me.food<8||me.energy<8)?.55:1)*sec*Math.min(1,l),free=(x,y)=>!cellSolid(Math.floor(x/4),Math.floor(y/4));let nx=me.x+dx*st,ny=me.y+dy*st;
+      if(!free(nx,ny)){if(free(nx,me.y))ny=me.y;else if(free(me.x,ny))nx=me.x;else{nx=me.x;ny=me.y;}}if(nx!==me.x||ny!==me.y){me.x=nx;me.y=ny;mov=true;svWas=true;}me.hd=Math.atan2(dy,dx);}
     else if(svWas&&!tgt){svWas=false;let b=null,bd=11;sprites.forEach(s=>{if(!s.visible)return;const p=s.poi,d=Math.hypot((p.dx!==undefined?p.dx:p.x)-me.x,(p.dx!==undefined?p.dy:p.y)-me.y);if(d<bd){bd=d;b=p;}});if(b&&!at&&!busy){at=b;seen(b);showAct(b);snd('ok');}}
     return mov;}
-  function svCam(sec,mov){WC.elUser=true;WC.x=me.x;WC.y=me.y;let blocked=false;for(let i=1;i<=3;i++){if(cellSolid(Math.floor((me.x+Math.cos(WC.az)*4*i)/4),Math.floor((me.y+Math.sin(WC.az)*4*i)/4))){blocked=true;break;}}
-    const k=Math.min(1,sec*4),te=blocked?Math.max(svEl,1.05):svEl,td=blocked?27:13;WC.el+=(te-WC.el)*k;WC.dist+=(td-WC.dist)*k;
+  // third-person camera: 5.5 m behind at head height; walls pull it in (tested every 0.6 m along the line to the camera with the building outlines)
+  function svCam(sec,mov){WC.elUser=true;WC.x=me.x;WC.y=me.y;const ca=Math.cos(WC.az),sa=Math.sin(WC.az),td=5.5;let lim=td;
+    for(let d=.6;d<=td+.6;d+=.6){if(solid(me.x+ca*d,me.y+sa*d)){lim=Math.max(1.4,d-.9);break;}}
+    const k=Math.min(1,sec*6),tdist=Math.min(td,lim),tel=svEl+(lim<3?.25:0);WC.dist+=(tdist-WC.dist)*(tdist<WC.dist?Math.min(1,sec*18):k);WC.el+=(tel-WC.el)*k;
     if(mov&&performance.now()-svDrag>1500){let da=me.hd+Math.PI-WC.az;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;if(Math.abs(da)<2.7)WC.az+=da*Math.min(1,sec*1.5);}}
+  // camera lens follows the view: wide and close in street view, narrow and far in map view
+  function lens(){const c=J3.cam;if(!c)return;const sv=svOn()&&WC.dist<20,fov=sv?58:40,near=sv?Math.max(.35,Math.min(3,WC.dist*.2)):3;if(Math.abs(c.fov-fov)>.01||Math.abs(c.near-near)>.01){c.fov=fov;c.near=near;c.updateProjectionMatrix();}}
   Object.assign(TR.hy,{'Map view':'Քարտեզի տեսք','Street view':'Փողոցի տեսք'});Object.assign(TR.ru,{'Map view':'Вид сверху','Street view':'Вид с улицы'});
   // ---------- benchmark mode: open the page with ?perf=1. It plays a fixed tour with its own throw-away save, measures the frame rate
   // in each part, and shows a result card to screenshot or copy. The real save is never touched. ----------
