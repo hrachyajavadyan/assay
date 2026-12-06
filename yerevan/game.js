@@ -1171,9 +1171,10 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),eve=false,night=fal
       const w=cv.clientWidth,h=cv.clientHeight;if(w!==lw||h!==lh){lw=w;lh=h;{const b=Math.min(QP().pr,window.devicePixelRatio||1);R3.setPixelRatio(Math.max(Math.min(1,b),b*W.dres.s));}R3.setSize(w,h,false);cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix();}
       if(fly){fly.t=Math.min(1,fly.t+dt/1400);const u=fly.t,e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;WC.x=fly.x0+(fly.x-fly.x0)*e;WC.y=fly.y0+(fly.y-fly.y0)*e;WC.dist=fly.d0+(fly.d-fly.d0)*e;if(u>=1)fly=null;}
       if(!WC.elUser)WC.el=Math.max(.55,.92-Math.max(0,WC.dist-120)/480*.32);{const sp=W.alt||(W.alt=document.querySelector('#jxBar .sp'));if(sp&&DEM){const a=Math.round((gzNow()+DEM.base)/5)*5;if(a!==W.altV){W.altV=a;sp.textContent='\u25B2 '+a.toLocaleString('en-US')+' m';}}}
-      const gz=HT(WC.x,WC.y);cam.position.set(WC.x+Math.cos(WC.el)*Math.cos(WC.az)*WC.dist,WC.y+Math.cos(WC.el)*Math.sin(WC.az)*WC.dist,gz+Math.sin(WC.el)*WC.dist);cam.lookAt(WC.x,WC.y,gz+2);
+      // street view on a bridge: the camera follows the player's deck height (J3.pz from the life game), not the canyon floor below
+      const gz=(J3.pz!=null&&WC.dist<40&&Math.hypot(WC.x-J3.pzx,WC.y-J3.pzy)<15)?J3.pz:HT(WC.x,WC.y);cam.position.set(WC.x+Math.cos(WC.el)*Math.cos(WC.az)*WC.dist,WC.y+Math.cos(WC.el)*Math.sin(WC.az)*WC.dist,gz+Math.sin(WC.el)*WC.dist);cam.lookAt(WC.x,WC.y,gz+2);
       // near fade: the player's position in camera space, only while the street camera is close (life game street view)
-      {const ob=J3.ob&&performance.now()-J3.ob.t<600?J3.ob:null;if(ob&&window.LIFEON&&WC.dist<20){cam.updateMatrixWorld();NFv.set(ob.x,ob.y,HT(ob.x,ob.y)+(ob.len>2?.9:1.1)).applyMatrix4(cam.matrixWorldInverse);NF.value.set(NFv.x,NFv.y,NFv.z,1);}else NF.value.w=0;}
+      {const ob=J3.ob&&performance.now()-J3.ob.t<600?J3.ob:null;if(ob&&window.LIFEON&&WC.dist<20){cam.updateMatrixWorld();NFv.set(ob.x,ob.y,(J3.pz!=null?J3.pz:HT(ob.x,ob.y))+(ob.len>2?.9:1.1)).applyMatrix4(cam.matrixWorldInverse);NF.value.set(NFv.x,NFv.y,NFv.z,1);}else NF.value.w=0;}
       {const fk=J3.fogK||1;sc.fog.near=(WC.dist*1.05+380)*fk;sc.fog.far=(WC.dist*3.2+2200)*fk;}ground.position.set(WC.x,WC.y,DEM?-40:-.05);ararat.position.set(WC.x,WC.y,0);if(dome)dome.position.set(WC.x,WC.y,0);clouds.position.set(WC.x*.5,WC.y*.5,0);
       const sr=Math.max(260,Math.min(900,WC.dist*.9)),shc=sun.shadow.camera;if(shc.right!==sr){shc.left=-sr;shc.right=sr;shc.top=sr;shc.bottom=-sr;shc.near=50;shc.far=2600;shc.updateProjectionMatrix();}
       sun.position.set(WC.x+sd[0]*1200,WC.y+sd[1]*1200,gz+sd[2]*1200);sun.target.position.set(WC.x,WC.y,gz);sun.target.updateMatrixWorld();
@@ -1192,7 +1193,7 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),eve=false,night=fal
       // traffic agents near the player (Stage 1): each car keeps its own speed, follows the car ahead, stops for the player and turns onto a joining street at the end of its street.
       // Speeds by street class and the following rule (IDM) are game rules, not measured. Junction signals and yield rules for agents: see the junction rule below.
       const AGon=window.LIFEON&&WC.dist<400&&jxI<0,OB=J3.ob&&performance.now()-J3.ob.t<600?J3.ob:null,acx=OB?OB.x:WC.x,acy=OB?OB.y:WC.y,AR=PHONE?170:230;
-      if(J3.drv&&window.LIFEON)put(J3.drv.x,J3.drv.y,J3.drv.h,3);
+      if(J3.drv&&window.LIFEON)put(J3.drv.x,J3.drv.y,J3.drv.h,3,J3.drv.z);
       // the life game's taxi ride (J3.taxi={x,y,h}); colour key 2627 picks the yellow taxi model (or yellow in the simple car set)
       if(J3.taxi&&window.LIFEON)put(J3.taxi.x,J3.taxi.y,J3.taxi.h,2627);
       if(!AGon){AG.length=0;sgP.count=sgL.count=0;JNC='';}else{
@@ -1572,7 +1573,10 @@ const LIFE=(()=>{
     sprT=0;place();const cv=J3.cv;if(cv&&!cv._life){cv._life=1;let tp=null;cv.addEventListener('pointerdown',e=>{tp=[e.clientX,e.clientY,performance.now(),e.pointerId];});cv.addEventListener('pointermove',e=>{if(tp&&Math.hypot(e.clientX-tp[0],e.clientY-tp[1])>9){tp=null;follow=false;}});
       cv.addEventListener('pointerup',e=>{if(tp&&!e.button&&performance.now()-tp[2]<600)tap(e);tp=null;});}
     if(me.ht>0&&HX[me.ht]&&Math.hypot(me.home[0]-HX[me.ht][0],me.home[1]-HX[me.ht][1])>200)moveHome(false);newDay();streak();if(!ui)mkui();if(typeof BOOTC!=='undefined'&&BOOTC&&!J3.bootSaid){J3.bootSaid=1;setTimeout(()=>say(tr('The last start ran out of memory, so graphics are now lower.')),1500);}if(!camSet){camSet=true;if(reach(me.x,me.y,400)<400){const f=freeNear(me.x,me.y);me.x=f[0];me.y=f[1];place();}WC.x=me.x;WC.y=me.y;WC.dist=70;}draw();if(PERF&&!J3.perf){J3.perf=1;setTimeout(perfRun,2500);}if(!me.made&&!making)setTimeout(()=>{if(document.body.classList.contains('yg-menu')){const iv=setInterval(()=>{if(!document.body.classList.contains('yg-menu')){clearInterval(iv);creator(true);}},400);}else creator(true);},600);}
-  function place(){const z=gz(me.x,me.y);g.position.set(me.x,me.y,z);g.rotation.z=me.hd;ring.position.set(me.x,me.y,z+.25);}
+  // player height on bridges: the deck is used when it is above the ground and the player is already near deck height (came onto the bridge along the street), so walking or driving under a bridge stays on the ground
+  function deckAt(x,y){if(typeof BRH==='undefined'||!BRH)return -1e9;const i=Math.round(x/8),j=Math.round(y/8);let b=-1e9;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const v=BRH.get((i+a)*100003+(j+c));if(v!==undefined&&v[0]>b)b=v[0];}return b;}
+  let pzL=null;function pzAt(x,y){const t=HT(x,y),d=deckAt(x,y);let z=t;if(d>t+.5&&(pzL===null||Math.abs(d-pzL)<4.5))z=d;pzL=z;return z+LZ;}
+  function place(){const z=pzAt(me.x,me.y);J3.pz=z-LZ;J3.pzx=me.x;J3.pzy=me.y;if(typeof DRV!=='undefined'&&DRV&&me.car)me.car.z=z+.07;g.position.set(me.x,me.y,z);g.rotation.z=me.hd;ring.position.set(me.x,me.y,z+.25);}
   function ground(e){const cam=J3.cam,r=J3.cv.getBoundingClientRect(),v=new T.Vector3((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1,.5).unproject(cam),o=cam.position,d=v.sub(o).normalize();let t=0;
     for(;t<6000;t+=3){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(z<=gz(x,y)+.2)return [x,y];}return null;}
   function tap(e){if(busy||making||room)return;const cam=J3.cam,r=J3.cv.getBoundingClientRect(),v=new T.Vector3();let best=null,bd=30;
