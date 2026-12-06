@@ -1517,7 +1517,7 @@ function roadStatics(){if(RS)return RS;const t0=performance.now(),L={kerb:{},mar
     const CS=20,cell={},par=E.map((_,i)=>i),find=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i;};E.forEach((e,i)=>{const k=Math.floor(e.x/CS)+','+Math.floor(e.y/CS);(cell[k]||(cell[k]=[])).push(i);});
     E.forEach((e,i)=>{const gx=Math.floor(e.x/CS),gy=Math.floor(e.y/CS);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)(cell[(gx+a)+','+(gy+c)]||[]).forEach(o=>{if(o>i&&Math.hypot(E[o].x-e.x,E[o].y-e.y)<CS)par[find(o)]=find(i);});});
     const grp={};E.forEach((e,i)=>{const f=find(i);(grp[f]||(grp[f]=[])).push(e);});
-    for(const f in grp){const g=grp[f];if(g.length<3)continue;g.forEach(e=>{const r=e.r,S=r.sg,w=r.w;if(r.c>2||S.L<40)return;const s=e.end?S[S.length-1]:S[0];if(s.l<7||s.br[e.end?s.n:0])return;const dA=e.end?s.l-5:2,dB=dA+3,za=zAt(s,dA)+LZ+.1,zb=zAt(s,dB)+LZ+.1,xa=s.x+s.ux*dA,ya=s.y+s.uy*dA,xb=s.x+s.ux*dB,yb=s.y+s.uy*dB;nz++;
+    for(const f in grp){const g=grp[f];if(g.length<3)continue;g.forEach(e=>{const r=e.r,S=r.sg,w=r.w;if(r.c>2||S.L<40)return;const s=e.end?S[S.length-1]:S[0];if(s.l<7||s.br[e.end?s.n:0])return;const dA=e.end?s.l-5:2,dB=dA+3,za=zAt(s,dA)+LZ+.1,zb=zAt(s,dB)+LZ+.1,xa=s.x+s.ux*dA,ya=s.y+s.uy*dA,xb=s.x+s.ux*dB,yb=s.y+s.uy*dB;nz++;r.zb=(r.zb||0)|(1<<e.end);/* crowds: which street ends have a zebra (bit 0 start, bit 1 end) */
         for(let o=-w/2+.5;o+.6<=w/2-.4;o+=1.2){const o2=o+.6;Q('mark',xa-s.uy*o,ya+s.ux*o,za,xa-s.uy*o2,ya+s.ux*o2,za,xb-s.uy*o,yb+s.ux*o,zb,xb-s.uy*o2,yb+s.ux*o2,zb);}});}}
   // back streets: retaining walls only
   MS.forEach(S=>{const nm=S.t===2?'mt':'ms',w=S.w,nS=S.length;S.forEach((s,i)=>{const N=[-s.uy,s.ux],m0=i?mit([-S[i-1].uy,S[i-1].ux],N):N,m1=i<nS-1?mit(N,[-S[i+1].uy,S[i+1].ux]):N;
@@ -1531,7 +1531,7 @@ function roadStatics(){if(RS)return RS;const t0=performance.now(),L={kerb:{},mar
     box=(nm,cx,cy,cz,h,lx,ly,lz,sx,sy,sz)=>{const c=Math.cos(h),sn=Math.sin(h),b=bk(nm,cx,cy);for(let i=0;i<boxP.length;i+=3){const px=lx+boxP[i]*sx,py=ly+boxP[i+1]*sy;b.i.push(b.p.length/3);b.p.push(cx+px*c-py*sn,cy+px*sn+py*c,cz+lz+boxP[i+2]*sz);}};
   let nb=0,nbs=0,nsh=0;green().b.forEach((q,qi)=>{let x=q[0],y=q[1],h=0,z=HT(x,y)+LZ;const n=near(x,y);if(n){const s=n.s,o=n.side*(s.w/2+2.1);x=s.x+s.ux*n.t-s.uy*o;y=s.y+s.uy*n.t+s.ux*o;h=n.side>0?Math.atan2(-s.uy,-s.ux):Math.atan2(s.uy,s.ux);z=zAt(s,n.t)+LZ-.2;nbs++;}nb++;
     // a shelter only where the map says the stop has one; untagged stops get one often enough to match the city's figure (408 shelters at about 1,200 stops); every stop keeps its sign
-    const sv=GN.bs?GN.bs[qi]:1,sh=sv===1||(sv===2&&((qi*2654435761>>>0)%1000)<(GN.bsp===undefined?1:GN.bsp)*1000);if(!sh){box('bsd',x,y,z,h,0,.3,1.25,.07,.07,2.5);box('bss',x,y,z,h,0,.3,2.75,.55,.07,.55);return;}nsh++;
+    const sv=GN.bs?GN.bs[qi]:1,sh=sv===1||(sv===2&&((qi*2654435761>>>0)%1000)<(GN.bsp===undefined?1:GN.bsp)*1000);(roadStatics.bst||(roadStatics.bst=[])).push([x,y,h,sh?1:0]);/* crowds: stop positions for people waiting */if(!sh){box('bsd',x,y,z,h,0,.3,1.25,.07,.07,2.5);box('bss',x,y,z,h,0,.3,2.75,.55,.07,.55);return;}nsh++;
     box('bsd',x,y,z,h,0,-.1,2.5,3.6,1.6,.12);box('bsd',x,y,z,h,0,-.5,.5,2.2,.4,.08);box('bsd',x,y,z,h,2.4,.3,1.25,.07,.07,2.5);
     box('bsg',x,y,z,h,0,-.8,1.35,3.3,.05,2.1);box('bss',x,y,z,h,2.4,.3,2.75,.55,.07,.55);});
   RS={};let tri=0;const cnt={};let mb=0;for(const nm in L){RS[nm]=Object.values(L[nm]).map(a=>({p:new Float32Array(a.p),i:new Uint32Array(a.i)}));cnt[nm]=RS[nm].reduce((a,v)=>a+v.i.length/3,0);tri+=cnt[nm];mb+=RS[nm].reduce((a,v)=>a+v.p.byteLength*(nm==='mark'||nm==='bss'?1:2)+v.i.byteLength,0);}
@@ -1728,6 +1728,8 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),tod=todOf(hr),eve=t
   body.castShadow=true;CARS.forEach(m=>{m.frustumCulled=false;sc.add(m);});const CC=['#ffffff','#ff595e','#ffca3a','#8ac926','#1982c4','#ff924c','#3c4050'].map(c=>new T.Color(c)),KCC=['#f2f2f0','#f2f2f0','#e8e8e6','#c9ccd1','#b9bcc2','#8a8e96','#5b5f68','#2b2d33','#1c1d21','#1c1d21','#7c1d22','#b3262c','#1f3f73','#2f5d9c','#5a6b4a','#7a5a3c','#d8cfae'].map(c=>new T.Color(c));
   let fclock=0,fnear=[],fkey='',parkL=[],walkL=[];
   const AG=[];let AGE=null;
+  // purposeful crowds (track "crowds"): pedestrian agents near the player, and the ones standing on the carriageway this frame (the car agents stop for them)
+  const PA=[],PX=[];let PZ=null;
   // junction nodes for the traffic agents: road ends within 14 m of each other (chained) are grouped lazily (only near the player or where an agent arrives).
   // Game rules, not data: a node where 3+ main-street ends (class 0-1) meet gets a two-phase signal (25 s green, 3 s amber, 1 s all-red per phase, phases split by approach axis; no signal where all streets run along one axis); other nodes are first-come yield.
   let JNT=0,JNC='';
@@ -1819,6 +1821,7 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),tod=todOf(hr),eve=t
           const look=(x,y,len,v)=>{const dx=x-a.x,dy=y-a.y,f=dx*ch+dy*sh,l=-dx*sh+dy*ch;if(f>0&&f<gap+len&&Math.abs(l)<1.7){const g=f-len;if(g<gap){gap=g;lv=v;}}};
           for(const b of AG){if(b===a)continue;if(Math.cos(b.h-a.h)<.5)continue;look(b.x,b.y,4.6,b.v);}
           if(OB)look(OB.x,OB.y,OB.len||1.2,OB.v||0);
+          for(const p of PX)if((p.x-a.x)*ch+(p.y-a.y)*sh>2)look(p.x,p.y,2.6,0); // crowds: stop for pedestrians on the carriageway
           // junction rule (game rule): a car claims the junction when it reaches its braking distance and may do so only on green (or a yield junction) with no crossing car inside;
           // otherwise the stop line is an obstacle. A car that holds a claim but stands still before its stop line (queued) gives the claim back. Amber: go only if it cannot stop at 4 m/s2. A car blocked >20 s (not by a red light) goes anyway once the junction box itself is empty, or after 40 s.
           if(a.jn){const n=a.jn,dx=a.x-n.x,dy=a.y-n.y;if(Math.hypot(dx,dy)>n.R+4&&dx*ch+dy*sh>0||Math.hypot(dx,dy)>70)a.jn=null;else a.js='in';}
@@ -1856,7 +1859,84 @@ function startJ3(){if(!T)return;bootMark();const cv=$('jx3'),tod=todOf(hr),eve=t
       for(const cn of conns){if(Math.abs(cn.x-WC.x)>FR||Math.abs(cn.y-WC.y)>FR||Math.hypot(cn.x-jx0,cn.y-jy0)<235)continue;const r=cn.r,dg=digit(S(i0).speeds,r.k,t);if(dg<0)continue;const v=Math.max(1,(dg+.5)/10*D.ff[r.k]/3.6),f=flowOf(i0,r.k)*profAt(hr);if(f<40)continue;const P=Math.max(12,Math.min(400,v*3600/f)*2),L=cn.cum.L,ph=(r.k*53%100)/100*P;
         for(let i=0;i*P<L+P&&n<N;i++){const d=((fclock*v+ph)%P+P)%P+i*P;if(d>L)break;const e=JXS.along(cn.cum,d);if(agIn(e[0],e[1]))continue;put(e[0],e[1],e[2],i*5+r.k);}}
       for(const q of parkL)put(q[0],q[1],q[2],q[3],q[4]);
-      {let pn=0;if(WC.dist<620){const tt=fclock/3*1.6;for(const a of walkL){if(pn>=PN)break;const d=((a.d0+tt*a.v)%a.L+a.L)%a.L,e=JXS.along(a.c,d),x=e[0]+Math.sin(e[2])*a.o,y=e[1]-Math.cos(e[2])*a.o;if(Math.abs(x-WC.x)>330||Math.abs(y-WC.y)>330)continue;dm.position.set(x,y,RL(e[0],e[1],-Math.sin(e[2]),Math.cos(e[2]),12)+LZ-.2);dm.rotation.set(0,0,0);dm.scale.set(1.5,1.5,1.5);dm.updateMatrix();pB.setMatrixAt(pn,dm.matrix);pH.setMatrixAt(pn,dm.matrix);pn++;}dm.scale.set(1,1,1);}pB.count=pH.count=pn;pB.instanceMatrix.needsUpdate=pH.instanceMatrix.needsUpdate=true;}
+      // ---- purposeful crowds (Stage 2, track "crowds") ----
+      // People near the player each walk somewhere: a place from the life game's map, a bus stop, a shop window, a zebra crossing or the end of the pavement.
+      // They keep clear of each other and the player (slow down and side-step), wait at the kerb until the car agents leave a gap, cross at zebra crossings
+      // (or straight over at the junction end where there is none); some stand chatting in pairs, look in shop windows or sit on bus-shelter benches.
+      // Game rules, not measured: walking speed 1.1–1.5 m/s, 24 people within 120 m (14 within 80 m on phones), all waiting and stopping times.
+      // Near the player the figures are drawn life-size (1.05, about 1.8 m); the far walkers keep their larger 1.5 scale so they read from above.
+      const pOB=J3.ob&&performance.now()-J3.ob.t<600?J3.ob:null,pcx=pOB?pOB.x:WC.x,pcy=pOB?pOB.y:WC.y,PRA=PHONE?80:120,PON=window.LIFEON&&WC.dist<400&&jxI<0;PX.length=0;
+      if(!PZ){PZ={cx:1e9,cy:1e9,lx:1e9,ly:1e9,np:[],ns:[],col:[],poi:[]};const pc=new T.Color();for(let i=0;i<24;i++)PZ.col.push(pc.setHSL(i*.618%1,.5,.3+(i*7%10)/30).clone());try{const el=document.getElementById('poi');if(el)PZ.poi=JSON.parse(el.textContent).map(o=>[o[1],-o[2]]);}catch(x){}J3.peds=PA;}
+      const pedDraw=()=>{let pn=0;for(const p of PA){if(pn>=PN)break;const wk=p.st==='walk'||p.st==='go';dm.rotation.order='ZYX';dm.position.set(p.x,p.y,p.z+(wk?Math.abs(Math.sin(p.ph))*.05:0));
+          dm.rotation.set(wk?Math.sin(p.ph)*.05:p.ch?Math.sin(p.ph*.6)*.035:0,wk?.05*p.cv/1.3:0,p.h);dm.scale.set(1.05,1.05,p.sit?.75:1.05);dm.updateMatrix();pB.setMatrixAt(pn,dm.matrix);pH.setMatrixAt(pn,dm.matrix);pB.setColorAt(pn,PZ.col[p.col]);pn++;}
+        dm.rotation.order='XYZ';dm.rotation.set(0,0,0);dm.scale.set(1,1,1);if(pn&&pB.instanceColor)pB.instanceColor.needsUpdate=true;return pn;};
+      if(!PON){PA.length=0;PA.inited=false;}else{const sec=Math.min(.1,dt/1000),PNA=PHONE?14:24,R=Math.random,
+          cumOk=r=>{if(!r.cum&&r.p&&r.p.length>1){const c=[0];for(let i=1;i<r.p.length;i++)c.push(c[i-1]+Math.hypot(r.p[i][0]-r.p[i-1][0],r.p[i][1]-r.p[i-1][1]));r.cum={p:r.p,c:c,L:c[c.length-1]};}return !!r.cum;},
+          hasL=r=>!(r.tw>=0)&&!r.pr, // a left pavement only on single streets (a twin carriageway has the other direction there)
+          pv=(r,d,o)=>{const e=JXS.along(r.cum,Math.max(0,Math.min(r.cum.L,d))),s=Math.sin(e[2]),c=Math.cos(e[2]);return [e[0]+s*o,e[1]-c*o,e[2],RL(e[0],e[1],-s,c,12)+LZ-.2];},
+          oOf=p=>p.sd*(p.r.w/2+p.o0+p.lat),
+          proj=(r,x,y)=>{const P=r.cum.p,C=r.cum.c;let bd=1e9,bt=0,bo=0;for(let i=0;i+1<P.length;i++){const ax=P[i][0],ay=P[i][1],l=C[i+1]-C[i];if(l<.01)continue;const ux=(P[i+1][0]-ax)/l,uy=(P[i+1][1]-ay)/l,t=Math.max(0,Math.min(l,(x-ax)*ux+(y-ay)*uy)),qx=x-ax-ux*t,qy=y-ay-uy*t,dd=qx*qx+qy*qy;if(dd<bd){bd=dd;bt=C[i]+t;bo=qx*uy-qy*ux;}}return [bt,bo,Math.sqrt(bd)];},
+          // choose where to go next along this pavement
+          pick=p=>{const r=p.r,L=r.cum.L,w2=r.w/2,u=R();p.st='walk';p.gk='end';p.gd=p.dir>0?L-((r.zb||0)&2?3.5:1.5):((r.zb||0)&1?3.5:1.5);let best=null,bd=1e9;
+            if(u<.4){for(const q of PZ.np){const j=proj(r,q[0],q[1]);if(j[2]>w2+28||(j[1]>0?1:-1)!==p.sd)continue;const a=(j[0]-p.d)*p.dir;if(a>6&&a<bd&&j[0]>2&&j[0]<L-2){bd=a;best=j;}}if(best){p.gk='poi';p.gd=best[0];}}
+            else if(u<.6){for(const q of PZ.ns){const j=proj(r,q[0],q[1]);if(j[2]>w2+6||(j[1]>0?1:-1)!==p.sd)continue;const a=(j[0]-p.d)*p.dir;if(a>4&&a<bd){bd=a;best=q;p.gd=j[0];}}if(best){p.gk='stop';p.bs=best;}}
+            else if(u<.78){const g=p.d+p.dir*(8+R()*35);if(g>3&&g<L-3){p.gk='shop';p.gd=g;}}},
+          goTo=(p,x,y,road,cb)=>{p.tx=x;p.ty=y;p.rd=road;p.cb=cb;p.st=road?'kerb':'go';p.T=road?.8+R()*1.5:0;p.wt=0;},
+          idle=(p,T,after,face)=>{p.st='idle';p.T=T;p.after=after;if(face){const e=JXS.along(p.r.cum,p.d);p.h=e[2]+p.sd*(-Math.PI/2);}},
+          // at the end of the pavement: turn onto a joining street (walking straight over the road there when it is more than a corner away)
+          link=p=>{const r=p.r,end=p.dir>0?r.p[r.p.length-1]:r.p[0],cand=[];if(AGE){const cx=Math.floor(end[0]/40),cy=Math.floor(end[1]/40);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const c of (AGE[(cx+i)+','+(cy+j)]||[])){const r2=c[0];if(r2===r||(r.tw>=0&&roads[r.tw]===r2)||r2.c>3||!r2.cum||r2.cum.L<30)continue;const q=c[1]?r2.p[r2.p.length-1]:r2.p[0];if(Math.hypot(q[0]-end[0],q[1]-end[1])>28)continue;
+                const d2=c[1]?r2.cum.L-2:2;for(const sd of hasL(r2)?[1,-1]:[1]){const o0=1.2+R()*1.4,Q=pv(r2,d2,sd*(r2.w/2+o0));cand.push([r2,d2,c[1]?-1:1,sd,o0,Q,Math.hypot(Q[0]-p.x,Q[1]-p.y)]);}}}
+            if(!cand.length){p.dir=-p.dir;pick(p);return;}cand.sort((a,b)=>a[6]-b[6]);while(cand.length>1&&cand[cand.length-1][6]>30)cand.pop();const k=cand[R()<.6?0:Math.floor(R()*cand.length)],Q=k[5];
+            goTo(p,Q[0],Q[1],k[6]>7,()=>{p.r=k[0];p.d=k[1];p.dir=k[2];p.sd=k[3];p.o0=k[4];p.lat=0;p.z=Q[3];pick(p);});},
+          endAt=p=>{const r=p.r,e=p.dir>0?1:0;
+            // a zebra here: cross this street on it, then carry on round the corner
+            if(!p.xd&&((r.zb||0)>>e&1)&&R()<.6){let r2=r,d2=p.d,sd2=-p.sd;if(!hasL(r)){r2=r.tw>=0&&roads[r.tw]&&cumOk(roads[r.tw])?roads[r.tw]:null;if(r2){d2=proj(r2,p.x,p.y)[0];sd2=1;}}
+              if(r2){const Q=pv(r2,d2,sd2*(r2.w/2+p.o0));goTo(p,Q[0],Q[1],true,()=>{if(r2!==r)p.dir=d2<r2.cum.L/2?-1:1;p.r=r2;p.d=d2;p.sd=sd2;p.lat=0;p.z=Q[3];p.xd=1;endAt(p);});return;}}
+            p.xd=0;link(p);},
+          arrive=p=>{const k=p.gk;if(k==='poi')idle(p,1.5+R()*2.5,'gone',1);else if(k==='shop')idle(p,4+R()*9,'walk',1);
+            else if(k==='stop'){const b=p.bs;if(b[3]){const bx=b[0]+Math.sin(b[2])*.45,by=b[1]-Math.cos(b[2])*.45;goTo(p,bx,by,false,()=>{idle(p,10+R()*25,'back');p.sit=1;p.h=b[2]+Math.PI/2;});}else{idle(p,8+R()*14,'walk');p.h=JXS.along(p.r.cum,p.d)[2]+p.sd*Math.PI/2;}}
+            else endAt(p);},
+          mk=(r,d,sd,dir)=>({r,d,sd,dir,o0:1.2+R()*1.4,lat:0,lt:0,v:1.1+R()*.4,cv:0,st:'walk',x:0,y:0,z:0,h:0,ph:R()*6,col:Math.floor(R()*24),T:0,xd:0,sit:0,ch:0}),
+          place=p=>{const Q=pv(p.r,p.d,oOf(p));p.x=Q[0];p.y=Q[1];p.z=Q[3];p.e2=Q[2];p.h=Q[2]+(p.dir<0?Math.PI:0);return Q;},
+          nudge=(p,x,y)=>{if(p.st==='walk'&&p.e2!==undefined){const c=Math.cos(p.e2),s=Math.sin(p.e2);p.d+=x*c+y*s;p.lat+=p.sd*(x*s-y*c);}p.x+=x;p.y+=y;};
+        // after a jump (taxi, teleport) start the crowd afresh around the new spot
+        if(Math.hypot(pcx-PZ.lx,pcy-PZ.ly)>40){PA.length=0;PA.inited=false;}PZ.lx=pcx;PZ.ly=pcy;
+        // the nearby places and stops, refreshed when the player has moved 25 m
+        if(Math.hypot(pcx-PZ.cx,pcy-PZ.cy)>25){PZ.cx=pcx;PZ.cy=pcy;const lim=PRA+60;PZ.np=PZ.poi.filter(q=>Math.abs(q[0]-pcx)<lim&&Math.abs(q[1]-pcy)<lim);PZ.ns=(roadStatics.bst||[]).filter(q=>Math.abs(q[0]-pcx)<lim&&Math.abs(q[1]-pcy)<lim);}
+        // leave when far away or gone inside; new people appear out of the player's way (or step out of a nearby door)
+        for(let i=PA.length-1;i>=0;i--){const p=PA[i];if(p.dead||Math.hypot(p.x-pcx,p.y-pcy)>PRA+15)PA.splice(i,1);}
+        const pfar=fnear.filter?fnear:[];for(let tries=0,made=0;PA.length<PNA&&pfar.length&&tries<14&&made<4;tries++){const u=R();
+          if(u<.3&&PZ.np.length){const q=PZ.np[Math.floor(R()*PZ.np.length)];if(Math.hypot(q[0]-pcx,q[1]-pcy)>PRA-5||Math.hypot(q[0]-pcx,q[1]-pcy)<15)continue;let bj=null,br=null,bs=40;for(const r of pfar){if(r.c>3||!r.cum||r.cum.L<30)continue;if(!r.p.some(a=>Math.abs(a[0]-q[0])<160&&Math.abs(a[1]-q[1])<160))continue;const j=proj(r,q[0],q[1]),ex=j[2]-r.w/2;if(ex>0&&ex<bs&&(j[1]>0||hasL(r))){bs=ex;bj=j;br=r;}}
+            if(!br)continue;const p=mk(br,Math.max(2,Math.min(br.cum.L-2,bj[0])),bj[1]>0?1:-1,R()<.5?1:-1),Q=pv(br,p.d,oOf(p));p.x=q[0];p.y=q[1];p.z=Q[3];p.h=Math.atan2(Q[1]-q[1],Q[0]-q[0]);goTo(p,Q[0],Q[1],false,()=>{p.z=Q[3];pick(p);});PA.push(p);made++;continue;}
+          const r=pfar[Math.floor(R()*pfar.length)];if(r.c>3||!r.cum||r.cum.L<30)continue;const sd=hasL(r)&&R()<.5?-1:1,p=mk(r,2+R()*(r.cum.L-4),sd,R()<.5?1:-1),Q=place(p),dd=Math.hypot(Q[0]-pcx,Q[1]-pcy);
+          if(dd>PRA||dd<(PA.inited?PRA*.55:6))continue;if(PA.some(b=>Math.abs(b.x-p.x)<1.6&&Math.abs(b.y-p.y)<1.6))continue;
+          if(u>.88&&PA.length<=PNA-2){const p2=mk(r,p.d+1.1,sd,-p.dir);p2.o0=p.o0;place(p2);p.h=Math.atan2(p2.y-p.y,p2.x-p.x);p2.h=p.h+Math.PI;const T=15+R()*30;[p,p2].forEach(z=>{z.ch=1;z.d=Math.max(2,Math.min(r.cum.L-2,z.d));idle(z,T*(.8+R()*.4),'walk');});PA.push(p,p2);made+=2;continue;}
+          pick(p);PA.push(p);made++;}
+        if(PA.length>=PNA)PA.inited=true;
+        const pl=pOB?{x:pOB.x,y:pOB.y,cv:0,h:0,st:'pl'}:null;
+        for(const p of PA){
+          if(p.st==='idle'){p.ph+=sec*3;p.cv=0;if(pl){const dx=p.x-pl.x,dy=p.y-pl.y,dd=Math.hypot(dx,dy);if(dd<.75&&dd>.01){p.x+=dx/dd*(.75-dd);p.y+=dy/dd*(.75-dd);}}
+            if((p.T-=sec)<=0){p.ch=0;const a=p.after;if(a==='gone')p.dead=1;else if(a==='back'){p.sit=0;const Q=pv(p.r,p.d,oOf(p));goTo(p,Q[0],Q[1],false,()=>pick(p));}else pick(p);}continue;}
+          if(p.st==='kerb'){p.cv=0;if(pl){const dx=p.x-pl.x,dy=p.y-pl.y,dd=Math.hypot(dx,dy);if(dd<.75&&dd>.01){p.x+=dx/dd*(.75-dd);p.y+=dy/dd*(.75-dd);}}p.T-=sec;p.wt+=sec;p.h=Math.atan2(p.ty-p.y,p.tx-p.x);if(p.T>0)continue;
+            // wait at the kerb until no car agent will reach the crossing in the next ~4 s (game rule); after 12 s step out anyway (the cars stop for people on the road)
+            const mx=(p.x+p.tx)/2,my=(p.y+p.ty)/2,hl=Math.hypot(p.tx-p.x,p.ty-p.y)/2+1.5;let safe=true;for(const a of AG){if(a.v<1)continue;const dx=mx-a.x,dy=my-a.y,ca=Math.cos(a.h),sa=Math.sin(a.h),f=dx*ca+dy*sa;if(f>-2.5&&f<Math.max(10,a.v*4)&&Math.abs(-dx*sa+dy*ca)<hl){safe=false;break;}}
+            if(safe||p.wt>12)p.st='go';else continue;}
+          const wk=p.st==='walk';let hw,P0;if(wk){P0=JXS.along(p.r.cum,Math.max(0,Math.min(p.r.cum.L,p.d)));hw=P0[2]+(p.dir<0?Math.PI:0);}else hw=Math.atan2(p.ty-p.y,p.tx-p.x);
+          const ch=Math.cos(hw),sh=Math.sin(hw),ox=wk?p.sd*Math.sin(P0[2]):0,oy=wk?-p.sd*Math.cos(P0[2]):0;let vd=p.v,side=0;
+          const see=q=>{const dx=q.x-p.x,dy=q.y-p.y;if(dx>3||dx<-3||dy>3||dy<-3)return;const f=dx*ch+dy*sh,l=-dx*sh+dy*ch;if(!wk&&q!==pl){if(f>0&&f<1.2&&Math.abs(l)<.6){const k=(l>0?-1:1)*.8*sec;p.x+=-sh*k;p.y+=ch*k;}return;}if(f>-.2&&f<2.6&&Math.abs(l)<.8){const qv=q.cv>0&&Math.cos(q.h-hw)>.7?q.cv:0;vd=Math.min(vd,Math.max(qv,(f-.7)/1.4*p.v));if(wk&&!side){side=1;const ol=p.lat+dx*ox+dy*oy,lo=-p.o0+.55,hi=3.3-p.o0,a=ol-.9,b=ol+.9,ia=a>=lo&&a<=hi,ib=b>=lo&&b<=hi;p.lt=ia&&ib?(Math.abs(a-p.lat)<Math.abs(b-p.lat)?a:b):ia?a:ib?b:(Math.abs(a-p.lat)<Math.abs(b-p.lat)?Math.max(lo,a):Math.min(hi,b));}}if(f*f+l*l<.49){if(wk)p.lat-=((dx*ox+dy*oy)>0?1:-1)*.8*sec;else if(q===pl){const dd=Math.sqrt(f*f+l*l)+.01;p.x-=dx/dd*(.7-dd);p.y-=dy/dd*(.7-dd);}}};
+          for(const q of PA)if(q!==p)see(q);if(pl)see(pl);
+          // on the road: do not walk into a moving car (a stopped one is waiting for us, so walk on)
+          if(p.st==='go'&&p.rd){const nx=p.x+ch*.6,ny=p.y+sh*.6;for(const a of AG){if(a.v<.3)continue;const dx=nx-a.x,dy=ny-a.y,ca=Math.cos(a.h),sa=Math.sin(a.h);if(Math.abs(dx*ca+dy*sa)<2.45&&Math.abs(-dx*sa+dy*ca)<1.05){vd=0;break;}}}
+          vd=Math.max(0,vd);
+          p.cv+=Math.max(-4*sec,Math.min(2*sec,vd-p.cv));p.ph+=p.cv*sec*4.3;
+          if(wk){// side-step: move across the pavement away from whoever is in the way, then drift back to the usual line
+            const lo=-p.o0+.55,hi=3.3-p.o0;if(!side)p.lt-=p.lt*Math.min(1,sec*.4);
+            p.lat+=Math.max(-1.1*sec,Math.min(1.1*sec,p.lt-p.lat));p.lat=Math.max(lo,Math.min(hi,p.lat));p.d+=p.dir*p.cv*sec;place(p);if((p.gd-p.d)*p.dir<=0){p.d=Math.max(0,Math.min(p.r.cum.L,p.d));arrive(p);}}
+          else{const dx=p.tx-p.x,dy=p.ty-p.y,dd=Math.hypot(dx,dy),st=p.cv*sec;p.h=hw;if(dd<=st+.05){p.x=p.tx;p.y=p.ty;p.rd=false;const cb=p.cb;p.cb=null;if(cb)cb();}else{p.x+=dx/dd*st;p.y+=dy/dd*st;p.z=RL(p.x,p.y,0,1,12)+LZ-(p.rd?.05:.2);}}
+          if(p.st==='go'&&p.rd)PX.push(p);}
+        // keep bodies about 0.7 m apart (pairs chatting stand where they are)
+        for(let i=0;i<PA.length;i++){const p=PA[i];for(let j=i+1;j<PA.length;j++){const q=PA[j];if(p.ch&&q.ch)continue;const dx=q.x-p.x,dy=q.y-p.y;if(dx>.7||dx<-.7||dy>.7||dy<-.7)continue;const dd=Math.hypot(dx,dy)||.01;if(dd>=.7)continue;const k=(.7-dd)/2/dd;nudge(p,-dx*k,-dy*k);nudge(q,dx*k,dy*k);}}}
+      {let pn=pedDraw();if(WC.dist<620){const tt=fclock/3*1.6;for(const a of walkL){if(pn>=PN)break;const d=((a.d0+tt*a.v)%a.L+a.L)%a.L,e=JXS.along(a.c,d),x=e[0]+Math.sin(e[2])*a.o,y=e[1]-Math.cos(e[2])*a.o;if(Math.abs(x-WC.x)>330||Math.abs(y-WC.y)>330)continue;if(PON&&(x-pcx)*(x-pcx)+(y-pcy)*(y-pcy)<PRA*PRA)continue;dm.position.set(x,y,RL(e[0],e[1],-Math.sin(e[2]),Math.cos(e[2]),12)+LZ-.2);dm.rotation.set(0,0,0);dm.scale.set(1.5,1.5,1.5);dm.updateMatrix();pB.setMatrixAt(pn,dm.matrix);pH.setMatrixAt(pn,dm.matrix);pn++;}dm.scale.set(1,1,1);}pB.count=pH.count=pn;pB.instanceMatrix.needsUpdate=pH.instanceMatrix.needsUpdate=true;}
       [bBody,bGl,bWh].forEach(m=>{m.count=nb;m.instanceMatrix.needsUpdate=true;});if(bBody.instanceColor)bBody.instanceColor.needsUpdate=true;
       if(KC.length){const z=new T.Matrix4().makeScale(0,0,0),keep={};for(const i of kb)keep[i]=1;for(let i=0;i<n;i++)if(!keep[i]){body.setMatrixAt(i,z);cab.setMatrixAt(i,z);whl.setMatrixAt(i,z);}for(const m of KC){m.count=m.kn;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}}for(const m of CARS){m.count=n;m.instanceMatrix.needsUpdate=true;}if(body.instanceColor)body.instanceColor.needsUpdate=true;
       // phones: the shadow map is redrawn every third frame (the city is static; moving things lag by at most two frames)
