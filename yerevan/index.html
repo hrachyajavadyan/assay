@@ -507,7 +507,7 @@ const again=f=>txt(f).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>txt(
 const get=f=>again(f).then(s=>{document.getElementById(f[0]).textContent=f[3]==='dem'?JSON.stringify(undem(JSON.parse(s))):s;});
 const js=(u,opt)=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=opt?ok:no;document.head.appendChild(s);});
 // the game code downloads side by side with the data (it used to wait for all of it)
-const G='game.js?v=312090fc';try{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=G;document.head.appendChild(l);}catch(e){}
+const G='game.js?v=f53902c9';try{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=G;document.head.appendChild(l);}catch(e){}
 // building regions near a saved game position come in the first wave; all far buildings (one file) and the rest while the city is built
 let P=[];try{const s=JSON.parse(localStorage.getItem('yvLife2'));if(s&&isFinite(s.x)&&isFinite(s.y))P.push([s.x,s.y]);if(s&&s.home&&isFinite(s.home[0]))P.push(s.home);}catch(e){}
 const R1=RG.filter(r=>P.some(q=>Math.hypot(Math.max(r[3]-q[0],0,q[0]-r[3]-r[5]),Math.max(r[4]-q[1],0,q[1]-r[4]-r[5]))<=2000));tot+=R1.reduce((a,f)=>a+f[1],0);
