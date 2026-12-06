@@ -1389,6 +1389,8 @@ let QLV=(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.he
 // phones never start above High; a saved choice is kept but drops by itself if the frame rate stays under ~15
 const PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;if(PHONE&&QLV>2)QLV=2;
 let BOOTC=0;try{const bt=JSON.parse(localStorage.getItem('yvBoot')||'null');if(bt&&Date.now()-bt.t<300000){BOOTC=(bt.c||0)+1;QLV=Math.max(0,Math.min(QLV,bt.q)-1);QLOCK=true;localStorage.setItem('yvGfx',String(QLV));}}catch(e){}
+// ?q=0..3 in the address sets the graphics level for this visit and saves it (used for benchmarks)
+try{const u=new URLSearchParams(location.search).get('q');if(u!==null&&/^[0-3]$/.test(u)){QLV=Math.min(+u,PHONE?2:3);QLOCK=true;BOOTC=0;localStorage.setItem('yvGfx',String(QLV));localStorage.removeItem('yvBoot');}}catch(e){}
 let bootMk=false;const bootMark=()=>{if(bootMk)return;bootMk=true;try{localStorage.setItem('yvBoot',JSON.stringify({t:Date.now(),q:QLV,c:BOOTC}));}catch(e){}setTimeout(()=>{try{localStorage.removeItem('yvBoot');}catch(e){}},40000);};
 const QP=()=>[{pr:1,sh:0,R:BOOTC>=2?600:900},{pr:1.5,sh:1024,R:1150},{pr:2,sh:2048,R:1500},{pr:2,sh:2048,R:1500,ao:1}][QLV];
 // Photo textures and skies (Poly Haven, CC0) load in the background from tex/. Until a set has arrived the generated look is used; when it arrives the scene is rebuilt once.
