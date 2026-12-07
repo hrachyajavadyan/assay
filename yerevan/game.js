@@ -1604,12 +1604,14 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
   if(window.CITYON&&window.CITYPLACES){try{
     const GC={m:0xffb23d,o:0x4aa3ff,l:0xff6fa8,h:0x58c878},GS={m:'🛍 ',o:'🏢 ',l:'★ ',h:'🏠 '},BB=buildings(),mats={};
     const mat=c=>mats[c]||(mats[c]=new T.MeshStandardMaterial({color:c,roughness:.55,emissive:c,emissiveIntensity:night?.55:.18,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-    CITYPLACES.forEach(q=>{const nm=q[0],x=q[1],y=-q[2],fi=q[3],gk=q[4];let top=q[5]||0;
-      if(fi>=0&&BB[fi]){const b=BB[fi],P=b.p;let cx=0,cy=0,z0=1e9;P.forEach(v=>{cx+=v[0];cy+=v[1];z0=Math.min(z0,HT(v[0],v[1]));});cx/=P.length;cy/=P.length;
+    // Buildings keep their normal look; a real design is added per building only when its shape is known (REAL table below). Facts found 7 Dec: Elite Plaza about 85 m, glass and steel (Wikipedia, Skyscraper Center); Kamar 9 floors, glass and metal beside old tuff; Aram 64 Tower 1 16 floors 57 m, residential. No category colours.
+    const REAL={};/* no overlay yet: the flat overlay looked worse than the normal building (Elite Plaza is already a glass tower) */
+    CITYPLACES.forEach(q=>{const nm=q[0],x=q[1],y=-q[2],fi=q[3],gk=q[4],rl=REAL[nm];let top=q[5]||0;
+      if(rl&&fi>=0&&BB[fi]){const b=BB[fi],P=b.p;let cx=0,cy=0,z0=1e9;P.forEach(v=>{cx+=v[0];cy+=v[1];z0=Math.min(z0,HT(v[0],v[1]));});cx/=P.length;cy/=P.length;
         let rr=0;P.forEach(v=>{rr+=Math.hypot(v[0]-cx,v[1]-cy);});rr=Math.max(3,rr/P.length);const k=1+.35/rr,sh=new T.Shape();
         P.forEach((v,j)=>{const u=cx+(v[0]-cx)*k,w=cy+(v[1]-cy)*k;j?sh.lineTo(u,w):sh.moveTo(u,w);});
-        const hh=Math.max(b.h,q[5]||0,6),g=new T.ExtrudeGeometry(sh,{depth:hh+.4,bevelEnabled:false});g.translate(0,0,z0-.3);
-        const m=new T.Mesh(g,mat(GC[gk]));m.castShadow=true;m.receiveShadow=true;sc.add(m);top=hh;}
+        const hh=rl.h,g=new T.ExtrudeGeometry(sh,{depth:hh+.4,bevelEnabled:false});g.translate(0,0,z0-.3);
+        const m=new T.Mesh(g,new T.MeshStandardMaterial({color:rl.c,roughness:.25,metalness:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.castShadow=true;m.receiveShadow=true;sc.add(m);top=hh;}
       const sp=tag((GS[gk]||'')+nm);sp.position.set(x,y,(top||10)+14+HT(x,y));tags.add(sp);});
   }catch(e){console.warn('city places failed',e);}}
   if(window.CITYON&&window.CITYRIDES){try{
