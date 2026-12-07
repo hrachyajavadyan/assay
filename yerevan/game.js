@@ -1376,14 +1376,18 @@ function glnMake(sc,o){const N=PHONE?128:160,TX=new Uint8Array(N*N*4),F=new Floa
   halo.frustumCulled=false;halo.renderOrder=6;halo.visible=false;halo.userData.nocull=1;sc.add(halo);
   // headlight beams: a soft cone on the road ahead of each car near the camera and a red glow behind it (two quads per car, instanced, one draw call)
   const BC=PHONE?48:96,bp=new Float32Array(BC*4),bg=new T.InstancedBufferGeometry();bg.index=new T.BufferAttribute(new Uint16Array([0,1,2,0,2,3,4,5,6,4,6,7]),1);
-  bg.setAttribute('position',new T.BufferAttribute(new Float32Array([0,-1,0,1,-1,0,1,1,0,0,1,0,0,-1,1,1,-1,1,1,1,1,0,1,1]),3));const bpa=new T.InstancedBufferAttribute(bp,4).setUsage(T.DynamicDrawUsage);bg.setAttribute('cp',bpa);bg.instanceCount=0;
+  bg.setAttribute('position',new T.BufferAttribute(new Float32Array([0,-1,0,1,-1,0,1,1,0,0,1,0,0,-1,1,1,-1,1,1,1,1,0,1,1]),3));const bpa=new T.InstancedBufferAttribute(bp,4).setUsage(T.DynamicDrawUsage);bg.setAttribute('cp',bpa);
+  // vlights: per car the front and back lamp offsets (m from the middle), a width factor and the light state (brake + 2*reverse)
+  const bq=new Float32Array(BC*4),bqa=new T.InstancedBufferAttribute(bq,4).setUsage(T.DynamicDrawUsage);bg.setAttribute('cq',bqa);bg.instanceCount=0;
   const bu={uK:{value:0}},beam=new T.Mesh(bg,new T.ShaderMaterial({uniforms:bu,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8,
-    vertexShader:'attribute vec4 cp;uniform float uK;varying vec3 vA;varying float vK;void main(){float u=position.x,v=position.y,k=position.z,lx=k<.5?2.45+u*22.:-2.45-u*3.4,ly=v*(k<.5?.95+u*4.2:1.05),c=cos(cp.w),s=sin(cp.w);'
+    vertexShader:'attribute vec4 cp,cq;uniform float uK;varying vec3 vA;varying float vK;varying vec2 vS;void main(){float u=position.x,v=position.y,k=position.z,gr=step(1.5,cq.w),gb=cq.w-2.*gr,lx=k<.5?cq.x+u*22.:-cq.y-u*(3.4+1.6*gb+3.*gr),ly=v*cq.z*(k<.5?.95+u*4.2:1.05+.4*gr),c=cos(cp.w),s=sin(cp.w);vS=vec2(gb,gr);'
       +'vec4 mv=viewMatrix*vec4(cp.x+lx*c-ly*s,cp.y+lx*s+ly*c,cp.z+.1+(k<.5?u*.4:0.),1.);vA=vec3(u,v,k);vK=uK*(1.-smoothstep(60.,110.,-mv.z));gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'varying vec3 vA;varying float vK;void main(){float u=vA.x,v=vA.y;vec3 c=vA.z<.5?vec3(1.,.9,.72)*.38*pow(1.-u,2.)*smoothstep(0.,.05,u)*exp(-v*v*3.):vec3(1.,.07,.03)*.2*(1.-u)*(1.-u)*exp(-v*v*3.5);gl_FragColor=vec4(c*vK,1.);}'}));
+    fragmentShader:'varying vec3 vA;varying float vK;varying vec2 vS;void main(){float u=vA.x,v=vA.y;vec3 c=vA.z<.5?vec3(1.,.9,.72)*.38*pow(1.-u,2.)*smoothstep(0.,.05,u)*exp(-v*v*3.):mix(vec3(1.,.07,.03)*(.2+.22*vS.x),vec3(1.,.95,.88)*.3,vS.y)*(1.-u)*(1.-u)*exp(-v*v*3.5);gl_FragColor=vec4(c*vK,1.);}'}));
   beam.frustumCulled=false;beam.renderOrder=3;beam.visible=false;beam.userData.nocull=1;sc.add(beam);
   // cars near the camera this frame (filled by J3.draw's put): x, y, z, heading, length class
-  const CC=PHONE?60:110,CB=new Float32Array(CC*5);let cpx=0,cpy=0;
+  const CC=PHONE?60:110,CB=new Float32Array(CC*6);let cpx=0,cpy=0;
+  // vlights: lamps per kind (0 car, 1 minibus, 2 bus or trolleybus), from their models with the game's scale: front x, y, z, halo size, back x, y, z, halo size, beam width factor
+  const KL=new Float32Array([2.42,.74,.78,.42,-2.45,.76,.98,.3,1, 3.07,.8,.99,.44,-3.1,.9,1.15,.3,1.15, 6.05,1,.78,.5,-6.05,1.05,1,.36,1.45]);
   // lamp heads near the camera for the halos, re-listed when the camera moves 25 m: x, y, z, size, colour
   const lampList=(px,py,RH)=>{hn=0;const RH2=RH*RH,put=(x,y,z,s,c,k)=>{if(hn>=720)return;const dx=x-px,dy=y-py;if(dx*dx+dy*dy>RH2)return;const j=hn*7;HL[j]=x;HL[j+1]=y;HL[j+2]=z;HL[j+3]=s;HL[j+4]=c[0]*k;HL[j+5]=c[1]*k;HL[j+6]=c[2]*k;hn++;};
     o.lamps.forEach((a,b)=>{const c=o.lampC[b];if(c&&(Math.abs(c.x-px)>RH+700||Math.abs(c.y-py)>RH+700))return;for(let i=0;i<a.length;i+=4){const r=a[i+3];put(a[i]-Math.sin(r)*1.64,a[i+1]+Math.cos(r)*1.64,a[i+2]+7.85,1.5,((i*2654435761+b*40503)>>>0)%100<24?SOD:LED,.85);}});
@@ -1393,7 +1397,7 @@ function glnMake(sc,o){const N=PHONE?128:160,TX=new Uint8Array(N*N*4),F=new Floa
   let cn=0,scn=-1,sct=0;
   return {get cn(){return cn;},set cn(v){cn=v;},halo,beam,
     // a car this frame (cheap reject first: only cars within ~110 m of the camera, at night)
-    car(x,y,z,h,big){if(cn>=CC||bu.uK.value<.01)return;const dx=x-cpx,dy=y-cpy;if(dx*dx+dy*dy>12100)return;const j=cn*5;CB[j]=x;CB[j+1]=y;CB[j+2]=z;CB[j+3]=h;CB[j+4]=big?1.22:1;cn++;},
+    car(x,y,z,h,kd,st){if(cn>=CC||bu.uK.value<.01)return;const dx=x-cpx,dy=y-cpy;if(dx*dx+dy*dy>12100)return;const j=cn*6;CB[j]=x;CB[j+1]=y;CB[j+2]=z;CB[j+3]=h;CB[j+4]=kd|0;CB[j+5]=st|0;cn++;},
     tick(dt,cam,L,WC){const now=performance.now();GLNU.glLP.value.z=now/1000%3600;if(o.M&&o.M.asp)GLNU.glLW.value=Math.max(0,Math.min(1,(.9-o.M.asp.roughness)/.4));cpx=cam.position.x;cpy=cam.position.y;bu.uK.value=hu.uK.value=L;
       // new materials (a tile, the crowd, the props) join the light map; checked when the scene's top-level list changes
       if(sc.children.length!==scn&&now-sct>400){scn=sc.children.length;sct=now;glnScan(sc);}
@@ -1405,10 +1409,15 @@ function glnMake(sc,o){const N=PHONE?128:160,TX=new Uint8Array(N*N*4),F=new Floa
       const RH=Math.min(420,260+WC.dist*.4);hu.uR.value=RH;if(Math.abs(cpx-hx)>25||Math.abs(cpy-hy)>25){hx=cpx;hy=cpy;lampList(cpx,cpy,RH+30);}
       // halos: lamp heads, then the head and tail lamps of the cars listed this frame (front pair warm white, back pair red); beams for the same cars
       let n=0;for(let i=0;i<hn&&n<HC;i++,n++){const j=i*7;hp[n*4]=HL[j];hp[n*4+1]=HL[j+1];hp[n*4+2]=HL[j+2];hp[n*4+3]=HL[j+3];hc[n*3]=HL[j+4];hc[n*3+1]=HL[j+5];hc[n*3+2]=HL[j+6];}
-      for(let i=0;i<cn;i++){const j=i*5,x=CB[j],y=CB[j+1],z=CB[j+2],h=CB[j+3],g=CB[j+4],c=Math.cos(h),s=Math.sin(h);
-        if(i<BC){bp[i*4]=x;bp[i*4+1]=y;bp[i*4+2]=z;bp[i*4+3]=h;}
-        for(let q=0;q<4&&n<HC;q++,n++){const fr=q<2,lx=(fr?2.42:-2.45)*g,ly=(q&1?.74:-.74),k=n*4;hp[k]=x+lx*c-ly*s;hp[k+1]=y+lx*s+ly*c;hp[k+2]=z+(fr?.78:.98);hp[k+3]=fr?.42:.3;hc[n*3]=fr?1:.9;hc[n*3+1]=fr?.92:.05;hc[n*3+2]=fr?.8:.03;}}
-      hg.instanceCount=n;hpa.needsUpdate=hca.needsUpdate=true;hpa.updateRange.count=n*4;hca.updateRange.count=n*3;bg.instanceCount=Math.min(cn,BC);bpa.needsUpdate=true;bpa.updateRange.count=Math.min(cn,BC)*4;},
+      // vlights: braking cars' tail halos grow and burn hotter; reversing adds two white halos inside them; an indicator adds amber halos at the front and back corner of its side, blinking at 1.5 Hz
+      const bl=now/1000*1.5%1>=.5;
+      for(let i=0;i<cn;i++){const j=i*6,x=CB[j],y=CB[j+1],z=CB[j+2],h=CB[j+3],K=CB[j+4]*9,st=CB[j+5],c=Math.cos(h),s=Math.sin(h),br=st&1,rv=st&2,ind=bl?st&12:0;
+        if(i<BC){bp[i*4]=x;bp[i*4+1]=y;bp[i*4+2]=z;bp[i*4+3]=h;bq[i*4]=KL[K];bq[i*4+1]=-KL[K+4];bq[i*4+2]=KL[K+8];bq[i*4+3]=(br?1:0)+(rv?2:0);}
+        for(let q=0;q<8&&n<HC;q++){if(q>3&&q<6&&!rv||q>5&&!ind)continue;const fr=q<2||q===6,sd=q<6?(q&1?1:-1):(ind&4?1:-1);
+          const o=fr?0:4,lx=KL[K+o],ly=sd*KL[K+o+1]*(q<4?1:q<6?.55:1.08),k=n*4,m=n*3;hp[k]=x+lx*c-ly*s;hp[k+1]=y+lx*s+ly*c;hp[k+2]=z+KL[K+o+2];
+          if(q<2){hp[k+3]=KL[K+3];hc[m]=1;hc[m+1]=.92;hc[m+2]=.8;}else if(q<4){hp[k+3]=KL[K+7]*(br?1.5:1);hc[m]=br?1.7:.9;hc[m+1]=br?.12:.05;hc[m+2]=br?.06:.03;}
+          else if(q<6){hp[k+3]=.32;hc[m]=1;hc[m+1]=.95;hc[m+2]=.88;}else{hp[k+3]=.36;hc[m]=1.4;hc[m+1]=.6;hc[m+2]=.06;}n++;}}
+      hg.instanceCount=n;hpa.needsUpdate=hca.needsUpdate=true;hpa.updateRange.count=n*4;hca.updateRange.count=n*3;bg.instanceCount=Math.min(cn,BC);bpa.needsUpdate=bqa.needsUpdate=true;bpa.updateRange.count=bqa.updateRange.count=Math.min(cn,BC)*4;},
     stat(){return {S,cx,cy,hn,cn,ms:Math.round(last*10)/10};},
     // test hook: the light map at a world point (rgb 0..6, ground height)
     at(x,y){const i=Math.floor((x-cx+S/2)/t),j=Math.floor((y-cy+S/2)/t);if(i<0||j<0||i>=N||j>=N)return null;const k=(j*N+i)*4;return [TX[k]/42.5,TX[k+1]/42.5,TX[k+2]/42.5,Math.round(((TX[k+3]/255-.5)*GLNU.glLP.value.w+GLNU.glLO.value.w)*10)/10,Math.round(HT(x,y)*10)/10];},
@@ -1730,8 +1739,11 @@ function startJ3(){if(!T)return;bootMark();glInstall();glnInstall();const cv=$('
   // Car set (track "bcars"): Yerevan street cars modelled in Blender by script (scripts/assets_bcars.py -> cars_k.js, const BCARS): sedan, hatchback, SUV, older boxy sedan,
   // marshrutka-style minibus, taxi, city bus, trolleybus; generic shapes, no brands. One instanced mesh per model and LOD (LOD1 beyond 120 m on High, 30 m on Low), one material:
   // per-vertex colour, paint mask (tinted by the instance colour), kind (paint, glass, matte, metal) and a night glow (head/tail lights, taxi sign, bus windows) that follows DN's lamp level.
-  const N=2400,BN=48,LDQ=[30,60,120,160],CU={uL:{value:0}},BCM=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.35});BCM.customProgramCacheKey=()=>'bcar';
-  BCM.onBeforeCompile=sh=>{sh.uniforms.uL=CU.uL;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 bk;varying float vK;varying vec3 vEm;uniform float uL;').replace('#include <color_vertex>','vColor=vec3(1.);\n#ifdef USE_COLOR\nvColor*=color;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvColor.xyz*=mix(vec3(1.),instanceColor.xyz,bk.x/255.);\n#endif\nvK=bk.y;float be=bk.z/255.;vEm=(be<.4?vec3(1.,.75,.42)*be*.3:color*be)*uL*4.;');
+  const N=2400,BN=48,LDQ=[30,60,120,160],CU={uL:{value:0},uT:{value:0}},BCM=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.35});BCM.customProgramCacheKey=()=>'bcar';
+  BCM.onBeforeCompile=sh=>{sh.uniforms.uL=CU.uL;sh.uniforms.uT=CU.uT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 bk;varying float vK;varying vec3 vEm;uniform float uL,uT;').replace('#include <color_vertex>','vColor=vec3(1.);\n#ifdef USE_COLOR\nvColor*=color;\n#endif\nfloat gS=0.;\n#ifdef USE_INSTANCING_COLOR\ngS=floor(instanceColor.x*.5);vColor.xyz*=mix(vec3(1.),instanceColor.xyz-vec3(gS*2.,0.,0.),bk.x/255.);\n#endif\nvK=bk.y;float be=bk.z/255.;vEm=(be<.4?vec3(1.,.75,.42)*be*.3:color*be)*uL*4.;'
+    // vlights: car light state (see cput): brake makes the tail lamps glow hot red (subtle by day), reverse turns the inner half of the tail lamps white (own car, a sedan: lamp centre at |y| .66),
+    // an indicator blinks the head and tail lamp of that side amber at 1.5 Hz
+    +'if(gS>.5&&be>.74){float gB=mod(gS,2.),gR=mod(floor(gS*.5),2.),gI=floor(gS*.25),gD=position.y>0.?mod(gI,2.):floor(gI*.5);if(be<.9){vEm+=vec3(1.,.1,.05)*gB*(.55+1.2*uL);if(abs(position.y)<.66)vEm+=vec3(1.,.97,.9)*gR*(.9+1.6*uL);}vEm+=vec3(1.,.4,.02)*gD*step(.5,fract(uT*1.5))*(.8+.9*uL);}');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK;varying vec3 vEm;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nif(vK>.5){if(vK<1.5){roughnessFactor=.06;metalnessFactor=.25;}else if(vK<2.5){roughnessFactor=.8;metalnessFactor=0.;}else{roughnessFactor=.25;metalnessFactor=.9;}}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vEm;');};
   const BCS={},CML=[];if(typeof BCARS!=='undefined'){const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
     BCARS.forEach(k=>{const q=new Int16Array(b64(k.p).buffer),c=b64(k.c),nv=q.length/3,P=new Float32Array(nv*3),C=new Float32Array(nv*3);for(let i=0;i<nv*3;i++){P[i]=q[i]/1000;C[i]=Math.pow(c[i]/255,2.2);}
@@ -1742,7 +1754,8 @@ function startJ3(){if(!T)return;bootMark();glInstall();glnInstall();const cv=$('
     OCC=['#ecebe3','#d8cfae','#c9ccd1','#7c1d22','#5e2a2c','#2f5d9c','#6f8a96','#3c5a40','#a39a7a','#1c1d21','#e6e2d6','#a8452c','#8f9aa0'].map(c=>new T.Color(c)),VCC=['#f2f2f0','#f2f2f0','#ecebe6','#f0d24a','#e6bd2e','#c9ccd1'].map(c=>new T.Color(c)),
     BCOL=[new T.Color('#b7352d'),new T.Color('#2f6fb0')],CMOD=['sedan','sedan','sedan','sedan','sedan','sedan','hatch','hatch','hatch','hatch','hatch','suv','suv','suv','suv','old','old','old','old','van'];
   // one car into its model's instance list (lod 0 near, 1 far)
-  const cput=(nm,lod,mx,col)=>{const ms=BCS[nm];if(!ms)return false;const m=ms[lod]||ms[0];if(m.kn>=m.cap)return false;m.setMatrixAt(m.kn,mx);if(col)m.setColorAt(m.kn,col);m.kn++;return true;};
+  // vlights: st = light state bits (1 brake, 2 reverse, 4 indicator left, 8 right), added to the instance colour's red as 2*st (colours stay within 0..1, the car shader takes it back out)
+  const cput=(nm,lod,mx,col,st)=>{const ms=BCS[nm];if(!ms)return false;const m=ms[lod]||ms[0];if(m.kn>=m.cap)return false;m.setMatrixAt(m.kn,mx);if(col){m.setColorAt(m.kn,col);if(st)m.instanceColor.array[m.kn*3]+=2*st;}m.kn++;return true;};
   let fclock=0,fnear=[],fkey='',parkL=[],walkL=[];
   const AG=[];let AGE=null;
   // purposeful crowds (track "crowds"): pedestrian agents near the player, and the ones standing on the carriageway this frame (the car agents stop for them)
@@ -1812,12 +1825,12 @@ function startJ3(){if(!T)return;bootMark();glInstall();glnInstall();const cv=$('
         if(xl>1e-4){const xx=zz/xl,xz=-zx/xl,yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx,tx=2*sr/(sun.shadow.mapSize.x||1024),a=cx*xx+cz*xz,b=cx*yx+cy*yy+cz*yz,da=a-Math.floor(a/tx)*tx,db=b-Math.floor(b/tx)*tx;cx-=xx*da+yx*db;cy-=yy*db;cz-=xz*da+yz*db;}
         sun.position.set(cx+sd[0]*1200,cy+sd[1]*1200,cz+sd[2]*1200);sun.target.position.set(cx,cy,cz);sun.target.updateMatrixWorld();}
       stream();junction();{const lv=WC.dist<1500;if(lv!==lodV){lodV=lv;lodM.forEach(m=>{m.visible=lv;});}lampC.forEach(c=>{const v=lv&&Math.abs(c.x-WC.x)<1500&&Math.abs(c.y-WC.y)<1500;const pv=v&&DN.lamp&&!GLNF.on;if(c.m[0].visible!==v||c.m[2].visible!==pv)c.m.forEach((m,i)=>{m.visible=i<2?v:pv;});});}if(PRT)PRT.tick(WC);if(tick3)tick3(dt);craneTick(dt);treeTick();jamHeat();{const pr=Math.max(700,WC.dist*1.7);pins.forEach((sp,i)=>{sp.visible=!window.LIFEON&&i!==jxI&&(sev[i]===0||WC.dist<1500)&&Math.abs(sp.position.x-WC.x)<pr&&Math.abs(sp.position.y-WC.y)<pr;});}tags.visible=WC.dist<1700;if(tags.visible&&(W.dc=((W.dc||0)+1)%6)===0){const bx=[],tv=W.tv||(W.tv=new T.Vector3());tags.children.forEach(sp=>{tv.copy(sp.position).project(cam);const hw=sp.userData.hw*1.374/cam.aspect+.02,hh=.03*1.374+.02;let ok=tv.z<1&&Math.abs(tv.x)<1.1&&Math.abs(tv.y)<1.1;if(ok)for(const b of bx)if(Math.abs(b[0]-tv.x)<b[2]+hw&&Math.abs(b[1]-tv.y)<b[3]+hh){ok=false;break;}sp.visible=ok;if(ok)bx.push([tv.x,tv.y,hw,hh]);});}
-      let n=0,nb=0,jx0=1e9,jy0=1e9;for(const m of CML)m.kn=0;if(GLX)GLX.cn=0;CU.uL.value=DN.L||0;const cpx=cam.position.x,cpy=cam.position.y,LD2=Math.pow(LDQ[QLV]||120,2);
+      let n=0,nb=0,jx0=1e9,jy0=1e9;for(const m of CML)m.kn=0;if(GLX)GLX.cn=0;CU.uL.value=DN.L||0;CU.uT.value=performance.now()/1000%600;const cpx=cam.position.x,cpy=cam.position.y,LD2=Math.pow(LDQ[QLV]||120,2);
       // a car: colour key col picks model and colour (2627 = the taxi ride, 3 with a height = the own car, always near detail); far detail (LOD1) beyond 30/60/120/160 m on Low/Medium/High/Ultra
-      const put=(x,y,hd,col,pz,o)=>{if(n>=N)return;dm.position.set(x,y,pz!==undefined?pz:(Math.hypot(x-jx0,y-jy0)<260?.16:.07)+RL(x,y,-Math.sin(hd),Math.cos(hd),12)+LZ);dm.rotation.set(0,0,hd);dm.scale.set(1.1,1.15,1.15);dm.updateMatrix();
+      const put=(x,y,hd,col,pz,o,st)=>{if(n>=N)return;dm.position.set(x,y,pz!==undefined?pz:(Math.hypot(x-jx0,y-jy0)<260?.16:.07)+RL(x,y,-Math.sin(hd),Math.cos(hd),12)+LZ);dm.rotation.set(0,0,hd);dm.scale.set(1.1,1.15,1.15);dm.updateMatrix();
         const h=(col*2654435761)>>>0,own=o===1,nm=col===2627?'taxi':own?'sedan':(h>>>8)%23===0?'taxi':CMOD[(h>>>4)%CMOD.length],far=!(own||col===2627)&&(x-cpx)*(x-cpx)+(y-cpy)*(y-cpy)>LD2;
-        if(cput(nm,far?1:0,dm.matrix,(nm==='old'?OCC:nm==='van'?VCC:KCC)[(h>>>13)%(nm==='old'?OCC:nm==='van'?VCC:KCC).length])){n++;/* glnight: lights of moving cars (not parked ones) */if(GLX&&(pz===undefined||own))GLX.car(x,y,dm.position.z,hd,nm==='van');}};
-      if(SIM&&jxI>=0){const j=JX[jxI];jx0=j.c[0];jy0=-j.c[1];const ps=c=>{const q=JXS.place(G,c);put(jx0+q[0],jy0+q[1],q[2],c.col);};SIM.arms.forEach(a=>a.lanes.forEach(l=>l.cars.forEach(ps)));SIM.out.forEach(ps);
+        if(cput(nm,far?1:0,dm.matrix,(nm==='old'?OCC:nm==='van'?VCC:KCC)[(h>>>13)%(nm==='old'?OCC:nm==='van'?VCC:KCC).length],st)){n++;/* glnight: lights of moving cars (not parked ones) */if(GLX&&(pz===undefined||own))GLX.car(x,y,dm.position.z,hd,nm==='van'?1:0,st|0);}};
+      if(SIM&&jxI>=0){const j=JX[jxI];jx0=j.c[0];jy0=-j.c[1];const ps=c=>{const q=JXS.place(G,c);put(jx0+q[0],jy0+q[1],q[2],c.col,undefined,0,c.v<1.5?1:0);};SIM.arms.forEach(a=>a.lanes.forEach(l=>l.cars.forEach(ps)));SIM.out.forEach(ps);
         lamps.forEach(L=>{const s=SIM.arms[L.a].sig;['r','y','g'].forEach(k=>{L.m[k].color.copy(L.c[k]).multiplyScalar(k===s?1:.12);});});}
       // cars on the other streets follow the city model's flows and speeds
       fclock+=dt/1000*3;const FR=Math.min(800,WC.dist*1.1+150),key=Math.round(WC.x/150)+':'+Math.round(WC.y/150)+':'+Math.round(FR/100);
@@ -1830,7 +1843,7 @@ function startJ3(){if(!T)return;bootMark();glInstall();glnInstall();const cv=$('
       // traffic agents near the player (Stage 1): each car keeps its own speed, follows the car ahead, stops for the player and turns onto a joining street at the end of its street.
       // Speeds by street class and the following rule (IDM) are game rules, not measured. Junction signals and yield rules for agents: see the junction rule below.
       const AGon=window.LIFEON&&WC.dist<400&&jxI<0,OB=J3.ob&&performance.now()-J3.ob.t<600?J3.ob:null,acx=OB?OB.x:WC.x,acy=OB?OB.y:WC.y,AR=PHONE?170:230;
-      if(J3.drv&&window.LIFEON)put(J3.drv.x,J3.drv.y,J3.drv.h,3,J3.drv.z,1);
+      if(J3.drv&&window.LIFEON)put(J3.drv.x,J3.drv.y,J3.drv.h,3,J3.drv.z,1,J3.drvS|0);/* vlights: J3.drvS = the own car's light state from the life game (brake, reverse) */
       // the life game's taxi ride (J3.taxi={x,y,h}); colour key 2627 picks the yellow taxi model (or yellow in the simple car set)
       if(J3.taxi&&window.LIFEON)put(J3.taxi.x,J3.taxi.y,J3.taxi.h,2627);
       if(!AGon){AG.length=0;sgP.count=sgL.count=0;JNC='';}else (function agStep(){
@@ -1846,7 +1859,7 @@ function startJ3(){if(!T)return;bootMark();glInstall();glnInstall();const cv=$('
           jcp=(a,d,sg)=>{const c=Math.cos(a.jh-d.jh),lt=u=>Math.sin(u.jx-u.jh)>.5;return c>.87||(sg&&c<-.87&&!lt(a)&&!lt(d));};
         // drop far cars, top up to the target count on nearby streets
         for(let i=AG.length-1;i>=0;i--){const a=AG[i];if(Math.hypot(a.x-acx,a.y-acy)>AR+40)AG.splice(i,1);}
-        const AN=PHONE?16:28;let tries=0;while(AG.length<AN&&fnear.length&&tries++<12){const r=fnear[Math.floor(Math.random()*fnear.length)];if(!r.cum||r.cum.L<20)continue;const dir=Math.random()<.5?1:-1,os=lnOf(r),a={r,dir,o:os[Math.floor(Math.random()*os.length)],d:Math.random()*r.cum.L,v:0,col:(Math.random()*1e6)|0,lk:null,x:0,y:0,h:0,jn:null,js:'',jq:null,jg:0,nx:null,jh:0,jx:0,wt:0,wc:0,jt:0,dead:0}; /* all fields up front: one object shape for every car keeps the per-frame code fast and garbage-free */const q=pose(a),dd=Math.hypot(q[0]-acx,q[1]-acy);if(dd>AR||dd<(AG.inited?120:25))continue;if(AG.some(b=>Math.hypot(b.x-q[0],b.y-q[1])<9))continue;a.x=q[0];a.y=q[1];a.h=q[2];a.v=v0(r)*.6;AG.push(a);}
+        const AN=J3.agN||(PHONE?16:28);/* J3.agN: test hook (more agents, e.g. to film a queue) */let tries=0;while(AG.length<AN&&fnear.length&&tries++<12){const r=fnear[Math.floor(Math.random()*fnear.length)];if(!r.cum||r.cum.L<20)continue;const dir=Math.random()<.5?1:-1,os=lnOf(r),a={r,dir,o:os[Math.floor(Math.random()*os.length)],d:Math.random()*r.cum.L,v:0,col:(Math.random()*1e6)|0,lk:null,x:0,y:0,h:0,jn:null,js:'',jq:null,jg:0,nx:null,jh:0,jx:0,wt:0,wc:0,jt:0,dead:0,bt:0,ls:0}; /* all fields up front: one object shape for every car keeps the per-frame code fast and garbage-free */const q=pose(a),dd=Math.hypot(q[0]-acx,q[1]-acy);if(dd>AR||dd<(AG.inited?120:25))continue;if(AG.some(b=>Math.hypot(b.x-q[0],b.y-q[1])<9))continue;a.x=q[0];a.y=q[1];a.h=q[2];a.v=v0(r)*.6;AG.push(a);}
         AG.inited=true;
         // one look() for all cars (it reads the current car la and its heading), not a new function per car each frame
         let la=null,ch=0,sh=0,gap=60,lv=0;const look=(x,y,len,v)=>{const a=la,dx=x-a.x,dy=y-a.y,f=dx*ch+dy*sh,l=-dx*sh+dy*ch;if(f>0&&f<gap+len&&Math.abs(l)<1.7){const g=f-len;if(g<gap){gap=g;lv=v;}}};
@@ -1874,9 +1887,12 @@ function startJ3(){if(!T)return;bootMark();glInstall();glnInstall();const cv=$('
               for(let k=0;k<=6;k++){const t=k/6,u=1-t;pts.push([u*u*a.x+2*u*t*C[0]+t*t*B[0],u*u*a.y+2*u*t*C[1]+t*t*B[1]]);}
               const cc=[0];for(let k=1;k<pts.length;k++)cc.push(cc[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
               a.r=b.r;a.dir=b.dir;a.o=b.o;a.d=0;a.lk=cc[6]>.5?{p:pts,c:cc,L:cc[6]}:null;}}
-          const q=pose(a);a.x=q[0];a.y=q[1];a.h=q[2];}
+          const q=pose(a);a.x=q[0];a.y=q[1];a.h=q[2];
+          // vlights (look, game rule): brake lights while slowing harder than 1.2 m/s2 or standing (queue, red light), held 0.6 s so they do not flicker;
+          // indicator on the turning side from 45 m before the junction until the turn is done (heading change over ~20°)
+          a.bt=acc<-1.2||a.v<.4?.6:Math.max(0,a.bt-sec);let ls=a.bt>0?1:0;if(a.lk)ls|=a.ls&12;else if(a.nx&&a.nx.f===a.r&&a.nx.dir===a.dir&&a.r.cum.L-a.d<45){const ts=Math.sin(a.nx[1][2]-a.h);ls|=ts>.35?4:ts<-.35?8:0;}a.ls=ls;}
         for(let i=AG.length-1;i>=0;i--)if(AG[i].dead)AG.splice(i,1);
-        for(const a of AG)put(a.x,a.y,a.h,a.col);
+        for(const a of AG)put(a.x,a.y,a.h,a.col,undefined,0,a.ls);
         // signal heads: the list of signal approaches near the player is rebuilt when the player moves 80 m; lamps change colour every frame
         JNT+=sec;J3.jt=JNT;{const ck=Math.round(acx/80)+','+Math.round(acy/80);if(ck!==JNC){JNC=ck;const L=[],cx=Math.floor(acx/40),cy=Math.floor(acy/40);for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)for(const c of (AGE[(cx+i)+','+(cy+j)]||[])){const en=jnOf(c[0],c[1]);if(!en||!en.n||!en.n.sig||L.length>=SGN||L.includes(en)||Math.hypot(en.n.x-acx,en.n.y-acy)>170)continue;
             if(!en.hp){const r=en.r,Lr=r.cum.L,e=JXS.along(r.cum,en.e?Math.max(0,Lr-en.sd):Math.min(Lr,en.sd)),o=(r.w||6)/2+.9,x=e[0]+Math.sin(en.h)*o,y=e[1]-Math.cos(en.h)*o;en.hp=[x,y,RL(x,y,-Math.sin(en.h),Math.cos(en.h),12)+LZ];}L.push(en);}
@@ -1884,14 +1900,17 @@ function startJ3(){if(!T)return;bootMark();glInstall();glnInstall();const cv=$('
           const L=J3.jl||[];L.forEach((en,i)=>{const s=jnSig(en);dm.position.set(en.hp[0],en.hp[1],en.hp[2]+(s==='r'?3.62:s==='y'?3.3:2.98));dm.rotation.set(0,0,en.h);dm.scale.set(1,1,1);dm.updateMatrix();sgL.setMatrixAt(i,dm.matrix);sgL.setColorAt(i,SGC[s]);});sgL.count=L.length;sgL.instanceMatrix.needsUpdate=true;if(sgL.instanceColor)sgL.instanceColor.needsUpdate=true;}})();
       const agIn=(x,y)=>AGon&&(x-acx)*(x-acx)+(y-acy)*(y-acy)<AR*AR;
       // (7 Dec, smoothness) the street cars, the crowd and the agent steps each run in their own small function so the JS engine fully optimises them (far less garbage per frame)
-      (function carStep(){const i0=scn();for(const r of fnear){const dg=digit(S(i0).speeds,r.k,t);if(dg<0)continue;const v=Math.max(1,(dg+.5)/10*D.ff[r.k]/3.6),f=flowOf(i0,r.k)*profAt(hr);if(f<40)continue;const lanes=LNS[r.c],L=r.cum.L,sp=Math.max(7.5/lanes,Math.min(400,v*3600/f)),NN=Math.min(70,Math.floor(L/sp));
+      (function carStep(){const i0=scn();for(const r of fnear){const dg=digit(S(i0).speeds,r.k,t);if(dg<0)continue;const v=Math.max(1,(dg+.5)/10*D.ff[r.k]/3.6),f=flowOf(i0,r.k)*profAt(hr);if(f<40)continue;const lanes=LNS[r.c],L=r.cum.L,sp=Math.max(7.5/lanes,Math.min(400,v*3600/f)),NN=Math.min(70,Math.floor(L/sp)),
+          // vlights (look, not data): street cars show brake lights in slow traffic (under 3 m/s) and, while the street's pretend light is red (half of each 20 s (fclock runs 3x)), within 30 m of its end
+          slo=v<3,red=((fclock/30+r.k*.37)|0)%2===0;
         // buses on the main streets, in the kerb lane (generated: one about every 420 m, not real routes or timetables)
         let bd0=-1,bn=0,bg=0;const br=BUSX?BUSR[r.k]:(r.c<2?BR10:null);if(br){const gap=Math.max(160,Math.min(900,1500/(br[0]+br[1])));bn=Math.floor(L/gap+(r.k*2654435761>>>0)%1000/1000);if(bn>0){bg=L/bn;bd0=((fclock*v*.85+r.k*13)%bg+bg)%bg;for(let j=0;j<bn&&nb<BN;j++){const e=JXS.alongT(r.cum,bd0+j*bg,AL1),off=(lanes-1)/2*3.1,x=e[0]+Math.sin(e[2])*off,y=e[1]-Math.cos(e[2])*off;if(Math.abs(x-WC.x)>FR||Math.abs(y-WC.y)>FR||Math.hypot(x-jx0,y-jy0)<235)continue;dm.position.set(x,y,.07+RL(x,y,-Math.sin(e[2]),Math.cos(e[2]),12)+LZ);const trl=((j*7+r.k)%(br[0]+br[1]))<br[1],mini=!trl&&(j*5+r.k)%8!==0,far=(x-cpx)*(x-cpx)+(y-cpy)*(y-cpy)>LD2;dm.rotation.set(0,0,e[2]);if(mini)dm.scale.set(1.1,1.15,1.15);else dm.scale.set(1,1,1);dm.updateMatrix();dm.scale.set(1,1,1);
-          if(mini)cput('van',far?1:0,dm.matrix,VCC[(j*3+r.k)%VCC.length]);else cput(trl?'trolley':'bus',far?1:0,dm.matrix,trl?BCOL[1]:BCOL[0]);nb++;}}}
+          const bst=slo||red&&L-bd0-j*bg<30?1:0;if(mini)cput('van',far?1:0,dm.matrix,VCC[(j*3+r.k)%VCC.length],bst);else cput(trl?'trolley':'bus',far?1:0,dm.matrix,trl?BCOL[1]:BCOL[0],bst);nb++;
+          /* vlights: buses, trolleybuses and minibuses get halos and beams too (lamp positions of their own models) */if(GLX)GLX.car(x,y,dm.position.z,e[2],mini?1:2,bst);}}}
         for(let i=0;i<NN&&n<N;i++){const d=((i*sp+fclock*v+(r.k*37%100)/100*sp)%L+L)%L;if(bn>0&&(i+r.k)%lanes===lanes-1){const q=((d-bd0)%bg+bg)%bg;if(q<10||q>bg-10)continue;}const e=JXS.alongT(r.cum,d,AL1),off=(((i+r.k)%lanes)-(lanes-1)/2)*3.1,x=e[0]+Math.sin(e[2])*off,y=e[1]-Math.cos(e[2])*off;
-          if(Math.abs(x-WC.x)>FR||Math.abs(y-WC.y)>FR||Math.hypot(x-jx0,y-jy0)<235||agIn(x,y))continue;put(x,y,e[2],i*7+r.k);}}
+          if(Math.abs(x-WC.x)>FR||Math.abs(y-WC.y)>FR||Math.hypot(x-jx0,y-jy0)<235||agIn(x,y))continue;put(x,y,e[2],i*7+r.k,undefined,0,slo||red&&L-d<30?1:0);}}
       for(const cn of conns){if(Math.abs(cn.x-WC.x)>FR||Math.abs(cn.y-WC.y)>FR||Math.hypot(cn.x-jx0,cn.y-jy0)<235)continue;const r=cn.r,dg=digit(S(i0).speeds,r.k,t);if(dg<0)continue;const v=Math.max(1,(dg+.5)/10*D.ff[r.k]/3.6),f=flowOf(i0,r.k)*profAt(hr);if(f<40)continue;const P=Math.max(12,Math.min(400,v*3600/f)*2),L=cn.cum.L,ph=(r.k*53%100)/100*P;
-        for(let i=0;i*P<L+P&&n<N;i++){const d=((fclock*v+ph)%P+P)%P+i*P;if(d>L)break;const e=JXS.alongT(cn.cum,d,AL1);if(agIn(e[0],e[1]))continue;put(e[0],e[1],e[2],i*5+r.k);}}
+        for(let i=0;i*P<L+P&&n<N;i++){const d=((fclock*v+ph)%P+P)%P+i*P;if(d>L)break;const e=JXS.alongT(cn.cum,d,AL1);if(agIn(e[0],e[1]))continue;put(e[0],e[1],e[2],i*5+r.k,undefined,0,v<3?1:0);}}
       for(const q of parkL)put(q[0],q[1],q[2],q[3],q[4]);})();
       // ---- purposeful crowds (Stage 2, track "crowds") ----
       // People near the player each walk somewhere: a place from the life game's map, a bus stop, a shop window, a zebra crossing or the end of the pavement.
@@ -2932,6 +2951,8 @@ const LIFE=(()=>{
       if(DRV.ah!=null){let da=DRV.ah-c.h;da-=Math.round(da/Math.PI)*Math.PI;if(Math.abs(da)<.25)al=da*1.1*Math.min(1,Math.max(0,(DRV.rt-.6)/.5));}}else DRV.at=0;
     const yaw=v/2.7*Math.tan(DRV.sw*.5/(1+Math.abs(v)/9))+al,nh=c.h+yaw*sec,nx=c.x+Math.cos(nh)*v*sec,ny=c.y+Math.sin(nh)*v*sec;
     if(v!==0){if(carFree(nx,ny,nh)){c.x=nx;c.y=ny;c.h=nh;}else{if(Math.abs(v)>4)snd('tap');v=0;}}
+    // vlights (look): brake lights while braking against the motion or standing; reversing lights while rolling back or holding back at a stop (read by world3 through J3.drvS)
+    DRV.ls=(th<-.05&&DRV.v>0||th>.05&&DRV.v<0||v===0?1:0)|(v<0||DRV.rh>0?2:0);
     DRV.v=v;me.x=c.x;me.y=c.y;me.hd=c.h;c.z=pzAt(c.x,c.y)+.07;return Math.abs(v)>.3;}
   Object.assign(TR.hy,{'Drive':'Վարել','Get out':'Իջնել','Parked. Tap Drive when you are back at the car.':'Կայանված է։ Մեքենայի մոտ սեղմեք «Վարել»։','Your car is parked nearby — walk to it.':'Մեքենադ մոտակայքում է կայանված, քայլիր դեպի այն։','Driving. Stick or W/S to go and brake, left/right to steer. Top speed 50 km/h.':'Վարում ես։ Լծակ կամ W/S՝ գնալ և արգելակել, ձախ/աջ՝ ղեկ։ Առավելագույնը 50 կմ/ժ։'});
   Object.assign(TR.ru,{'Drive':'За руль','Get out':'Выйти','Parked. Tap Drive when you are back at the car.':'Машина припаркована. У машины нажмите «За руль».','Your car is parked nearby — walk to it.':'Ваша машина рядом — подойдите к ней.','Driving. Stick or W/S to go and brake, left/right to steer. Top speed 50 km/h.':'Вы за рулём. Джойстик или W/S — газ и тормоз, влево/вправо — руль. Не больше 50 км/ч.'});
@@ -2986,7 +3007,7 @@ const LIFE=(()=>{
   Object.assign(TR.ru,{'Arrive now':'Приехать сразу','Park your car first: tap Get out.':'Сначала припаркуйте машину: нажмите «Выйти».'});
   // (7 Dec, smoothness) the player as an obstacle for the traffic and the crowd: one object, updated in place each frame
   const svOB={x:0,y:0,t:0,len:1.2,v:0};
-  function svTick(sec){if(!ui)return false;if(TXR)txTick(sec);if(typeof J3!=="undefined"&&J3){const o=svOB;o.x=me.x;o.y=me.y;o.t=performance.now();o.len=DRV||TXR?4.6:1.2;o.v=DRV?Math.max(0,DRV.v):TXR?TXR.v:0;J3.ob=o;J3.drv=me.car&&!room?me.car:null;}if(DRV&&me.car&&Math.hypot(me.x-me.car.x,me.y-me.car.y)>3)DRV=null;if(DRV&&tgt)tgt=null;if(g)g.visible=!DRV&&!TXR;if(typeof ring!=='undefined'&&ring)ring.visible=!DRV&&!TXR;if(!svInitD)svInit();const on=svOn(),jv=on&&coarse&&!at&&!busy&&!TXR;if(jv!==(joy.style.display==='block')){joy.style.display=jv?'block':'none';joy._rel();}
+  function svTick(sec){if(!ui)return false;if(TXR)txTick(sec);if(typeof J3!=="undefined"&&J3){const o=svOB;o.x=me.x;o.y=me.y;o.t=performance.now();o.len=DRV||TXR?4.6:1.2;o.v=DRV?Math.max(0,DRV.v):TXR?TXR.v:0;J3.ob=o;J3.drv=me.car&&!room?me.car:null;J3.drvS=DRV?DRV.ls|0:0;}if(DRV&&me.car&&Math.hypot(me.x-me.car.x,me.y-me.car.y)>3)DRV=null;if(DRV&&tgt)tgt=null;if(g)g.visible=!DRV&&!TXR;if(typeof ring!=='undefined'&&ring)ring.visible=!DRV&&!TXR;if(!svInitD)svInit();const on=svOn(),jv=on&&coarse&&!at&&!busy&&!TXR;if(jv!==(joy.style.display==='block')){joy.style.display=jv?'block':'none';joy._rel();}
     // first-time hint: after 1.5 s on foot in street view, shown for 8 s or until the first camera drag (me.hl)
     {const want=on&&!me.hl&&!DRV&&!TXR&&!at&&!busy&&!tgt&&quiet();svKt=want?svKt+sec:0;if(want&&svKt>9.5)me.hl=1;const sh=want&&svKt>1.5;if(sh!==svK2.classList.contains('on')){if(sh)svK2.textContent='↔ '+tr('Hold and drag to look around');svK2.classList.toggle('on',sh);}}
     // driving card: shown only while driving in street view; the number is rewritten only when it changes
