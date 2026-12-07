@@ -1390,11 +1390,12 @@ function glnMake(sc,o){const N=PHONE?128:160,TX=new Uint8Array(N*N*4),F=new Floa
   const BC=PHONE?48:96,bp=new Float32Array(BC*4),bg=new T.InstancedBufferGeometry();bg.index=new T.BufferAttribute(new Uint16Array([0,1,2,0,2,3,4,5,6,4,6,7]),1);
   bg.setAttribute('position',new T.BufferAttribute(new Float32Array([0,-1,0,1,-1,0,1,1,0,0,1,0,0,-1,1,1,-1,1,1,1,1,0,1,1]),3));const bpa=new T.InstancedBufferAttribute(bp,4).setUsage(T.DynamicDrawUsage);bg.setAttribute('cp',bpa);
   // vlights: per car the front and back lamp offsets (m from the middle), a width factor and the light state (brake + 2*reverse)
+  // npol: + 4 for the player's own car (state bit 16 from put): its beam reaches 34 m (others 22 m), is a third wider at the far end and about twice as bright, so the driver sees the road it lights. Game look.
   const bq=new Float32Array(BC*4),bqa=new T.InstancedBufferAttribute(bq,4).setUsage(T.DynamicDrawUsage);bg.setAttribute('cq',bqa);bg.instanceCount=0;
   const bu={uK:{value:0}},beam=new T.Mesh(bg,new T.ShaderMaterial({uniforms:bu,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8,
-    vertexShader:'attribute vec4 cp,cq;uniform float uK;varying vec3 vA;varying float vK;varying vec2 vS;void main(){float u=position.x,v=position.y,k=position.z,gr=step(1.5,cq.w),gb=cq.w-2.*gr,lx=k<.5?cq.x+u*22.:-cq.y-u*(3.4+1.6*gb+3.*gr),ly=v*cq.z*(k<.5?.95+u*4.2:1.05+.4*gr),c=cos(cp.w),s=sin(cp.w);vS=vec2(gb,gr);'
+    vertexShader:'attribute vec4 cp,cq;uniform float uK;varying vec3 vA;varying float vK;varying vec3 vS;void main(){float u=position.x,v=position.y,k=position.z,ow=step(3.5,cq.w),cw=cq.w-4.*ow,gr=step(1.5,cw),gb=cw-2.*gr,lx=k<.5?cq.x+u*(22.+12.*ow):-cq.y-u*(3.4+1.6*gb+3.*gr),ly=v*cq.z*(k<.5?.95+u*(4.2+1.4*ow):1.05+.4*gr),c=cos(cp.w),s=sin(cp.w);vS=vec3(gb,gr,ow);'
       +'vec4 mv=viewMatrix*vec4(cp.x+lx*c-ly*s,cp.y+lx*s+ly*c,cp.z+.1+(k<.5?u*.4:0.),1.);vA=vec3(u,v,k);vK=uK*(1.-smoothstep(60.,110.,-mv.z));gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'varying vec3 vA;varying float vK;varying vec2 vS;void main(){float u=vA.x,v=vA.y;vec3 c=vA.z<.5?vec3(1.,.9,.72)*.38*pow(1.-u,2.)*smoothstep(0.,.05,u)*exp(-v*v*3.):mix(vec3(1.,.07,.03)*(.2+.22*vS.x),vec3(1.,.95,.88)*.3,vS.y)*(1.-u)*(1.-u)*exp(-v*v*3.5);gl_FragColor=vec4(c*vK,1.);}'}));
+    fragmentShader:'varying vec3 vA;varying float vK;varying vec3 vS;void main(){float u=vA.x,v=vA.y;vec3 c=vA.z<.5?vec3(1.,.9,.72)*(.38+.47*vS.z)*pow(1.-u,2.)*smoothstep(0.,.05,u)*exp(-v*v*3.):mix(vec3(1.,.07,.03)*(.2+.22*vS.x),vec3(1.,.95,.88)*.3,vS.y)*(1.-u)*(1.-u)*exp(-v*v*3.5);gl_FragColor=vec4(c*vK,1.);}'}));
   beam.frustumCulled=false;beam.renderOrder=3;beam.visible=false;beam.userData.nocull=1;sc.add(beam);
   // cars near the camera this frame (filled by J3.draw's put): x, y, z, heading, length class
   const CC=PHONE?60:110,CB=new Float32Array(CC*6);let cpx=0,cpy=0;
@@ -1424,7 +1425,7 @@ function glnMake(sc,o){const N=PHONE?128:160,TX=new Uint8Array(N*N*4),F=new Floa
       // vlights: braking cars' tail halos grow and burn hotter; reversing adds two white halos inside them; an indicator adds amber halos at the front and back corner of its side, blinking at 1.5 Hz
       const bl=now/1000*1.5%1>=.5;
       for(let i=0;i<cn;i++){const j=i*6,x=CB[j],y=CB[j+1],z=CB[j+2],h=CB[j+3],K=CB[j+4]*9,st=CB[j+5],c=Math.cos(h),s=Math.sin(h),br=st&1,rv=st&2,ind=bl?st&12:0;
-        if(i<BC){bp[i*4]=x;bp[i*4+1]=y;bp[i*4+2]=z;bp[i*4+3]=h;bq[i*4]=KL[K];bq[i*4+1]=-KL[K+4];bq[i*4+2]=KL[K+8];bq[i*4+3]=(br?1:0)+(rv?2:0);}
+        if(i<BC){bp[i*4]=x;bp[i*4+1]=y;bp[i*4+2]=z;bp[i*4+3]=h;bq[i*4]=KL[K];bq[i*4+1]=-KL[K+4];bq[i*4+2]=KL[K+8];bq[i*4+3]=(br?1:0)+(rv?2:0)+(st&16?4:0);}
         for(let q=0;q<8&&n<HC;q++){if(q>3&&q<6&&!rv||q>5&&!ind)continue;const fr=q<2||q===6,sd=q<6?(q&1?1:-1):(ind&4?1:-1);
           const o=fr?0:4,lx=KL[K+o],ly=sd*KL[K+o+1]*(q<4?1:q<6?.55:1.08),k=n*4,m=n*3;hp[k]=x+lx*c-ly*s;hp[k+1]=y+lx*s+ly*c;hp[k+2]=z+KL[K+o+2];
           if(q<2){hp[k+3]=KL[K+3];hc[m]=1;hc[m+1]=.92;hc[m+2]=.8;}else if(q<4){hp[k+3]=KL[K+7]*(br?1.5:1);hc[m]=br?1.7:.9;hc[m+1]=br?.12:.05;hc[m+2]=br?.06:.03;}
@@ -1846,7 +1847,7 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
       // a car: colour key col picks model and colour (2627 = the taxi ride, 3 with a height = the own car, always near detail); far detail (LOD1) beyond 30/60/120/160 m on Low/Medium/High/Ultra
       const put=(x,y,hd,col,pz,o,st)=>{if(n>=N)return;dm.position.set(x,y,pz!==undefined?pz:(Math.hypot(x-jx0,y-jy0)<260?.16:.07)+RL(x,y,-Math.sin(hd),Math.cos(hd),12)+LZ);dm.rotation.set(0,0,hd);dm.scale.set(1.1,1.15,1.15);dm.updateMatrix();
         const h=(col*2654435761)>>>0,own=o===1,nm=col===2627?'taxi':own?'sedan':(h>>>8)%23===0?'taxi':CMOD[(h>>>4)%CMOD.length],far=!(own||col===2627)&&(x-cpx)*(x-cpx)+(y-cpy)*(y-cpy)>LD2;
-        if(cput(nm,far?1:0,dm.matrix,(nm==='old'?OCC:nm==='van'?VCC:KCC)[(h>>>13)%(nm==='old'?OCC:nm==='van'?VCC:KCC).length],st)){n++;/* glnight: lights of moving cars (not parked ones) */if(GLX&&(pz===undefined||own))GLX.car(x,y,dm.position.z,hd,nm==='van'?1:0,st|0);}};
+        if(cput(nm,far?1:0,dm.matrix,(nm==='old'?OCC:nm==='van'?VCC:KCC)[(h>>>13)%(nm==='old'?OCC:nm==='van'?VCC:KCC).length],st)){n++;/* glnight: lights of moving cars (not parked ones) */if(GLX&&(pz===undefined||own))GLX.car(x,y,dm.position.z,hd,nm==='van'?1:0,st|(own?16:0));}};
       if(SIM&&jxI>=0){const j=JX[jxI];jx0=j.c[0];jy0=-j.c[1];const ps=c=>{const q=JXS.place(G,c);put(jx0+q[0],jy0+q[1],q[2],c.col,undefined,0,c.v<1.5?1:0);};SIM.arms.forEach(a=>a.lanes.forEach(l=>l.cars.forEach(ps)));SIM.out.forEach(ps);
         lamps.forEach(L=>{const s=SIM.arms[L.a].sig;['r','y','g'].forEach(k=>{L.m[k].color.copy(L.c[k]).multiplyScalar(k===s?1:.12);});});}
       // cars on the other streets follow the city model's flows and speeds
