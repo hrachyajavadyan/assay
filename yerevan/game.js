@@ -536,7 +536,7 @@ function landmarks3(T,LK,LM,opt){
     const TRV=C('#f3ecdc'),TRD=C('#ddd2ba'),TRS=C('#cbbfa5');
     // npol: the Cascade's water has its own tint (a little greener than WATER): by this the night shader lights it steady cool white-blue instead of the singing fountains' changing colours (see lmBlocks). Game look.
     const CWAT=C('#42cdea');
-    place('Cascade',m0[0],m0[1],ang,TOT,(b,d,w)=>{
+    const CG=place('Cascade',m0[0],m0[1],ang,TOT,(b,d,w)=>{
       for(let k=0;k<n;k++){const y0=k*S,z0=k*RISE,z1=z0+RISE,sw=X*.36,cw=X-sw,run=S*.62,ns=10;
         // terrace mass (centre) with its front wall; side stair flights; outer parapets
         b.box(0,y0+S*.14+(S*.86)/2,0,cw*2,S*.86,z1,TRV,0,TRD);
@@ -552,6 +552,9 @@ function landmarks3(T,LK,LM,opt){
         b.box(0,y0+S-1,z1,X*2,1,1.6,TRV);}
       // sides and back wall close the mass
       return TOT+2;});
+    // npol: night floodlights per terrace. lmz (the height the night shader fades the floodlight with, see lmBlocks in world3.js) is counted from the foot of each terrace instead of the foot of the whole stair,
+    // so every terrace wall is lit from its own foot (before: only the lowest one). Terrace picked per triangle from its middle along the run; not clamped here (walls run from z = 0, the shader clamps per pixel). Game look.
+    CG.children.forEach(m=>{const P=m.geometry.attributes.position,z=new Float32Array(P.count);for(let i=0;i<P.count;i+=3){const k=Math.max(0,Math.min(n-1,Math.floor((P.getY(i)+P.getY(i+1)+P.getY(i+2))/3/S+1e-4)));for(let j=i;j<i+3;j++)z[j]=P.getZ(j)-k*RISE;}m.geometry.setAttribute('lmz',new T.BufferAttribute(z,1));});
     // ---- above the Cascade: the unfinished upper section, then the Monument Terrace with the obelisk ----
     // Real: obelisk to 50 years of Soviet Armenia, 1967, 65 m in all, topped by three pointed arches; a terrace edged by 15 columns; the 2008 memorial to victims of repression beside it.
     // Estimated: exact position (set on the Cascade's axis beside the mapped memorial footprint), all other sizes, colours, and the look of the unfinished part.
@@ -960,10 +963,12 @@ function lmBlocks(m){m.userData.lbk=1;const pb=m.onBeforeCompile,pk=m.customProg
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLw;varying vec3 vLn;varying float vLz;\n#ifndef GLNL\nuniform vec4 glLP;\n#endif\nfloat lH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}')
    .replace('#include <color_fragment>','#include <color_fragment>\n{vec3 n=normalize(vLn);float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));if(abs(n.z)<.6&&lu>.25){vec2 h=normalize(n.xy+1e-4);float s=dot(vLw.xy,vec2(-h.y,h.x))*1.1,z=vLw.z*2.2,cy=floor(z),kp=mod(cy,2.)*.5,bx=floor(s+kp);vec2 f=fract(vec2(s+kp,z)),w=fwidth(vec2(s,z));float j=lH(vec2(bx,cy)),j2=lH(vec2(cy,bx)+7.),fo=1.-smoothstep(.08,.3,max(w.x,w.y));float jn=max(1.-smoothstep(0.,max(w.y*1.2,.03),min(f.y,1.-f.y)),1.-smoothstep(0.,max(w.x*1.2,.02),min(f.x,1.-f.x)))*fo;diffuseColor.rgb*=(1.-.14*jn)*(1.+((j-.5)*.12+(j2-.5)*vec3(.06,0.,-.07))*(.4+.6*fo));}}')
    // glnight: at night the landmarks are floodlit warm from below (walls brightest near the foot, a little brighter under each 7.5 m storey line; tops and roofs only a little),
+   // npol: the floodlight falls in pools, one lamp every 8 m along a wall (cosine along the wall, fading into an even wash ~15 m up), and fades a little faster with height, so a long wall is not one flat sheet.
+   // The stone itself takes 60 % less of the moon, sky and lamp light at night (its day colour is nearly white, which read as flat cold white), and the floodlight is stronger (.5, was .34), so the warm light carries the wall. Game look.
    // and their fountains glow from inside, slowly changing colour as the singing fountains do (water = the model's blue and foam colours)
    // npol: the Cascade's water (its own greener tint: g between .83 b and .93 b, r under .5 b, so no other landmark colour matches; see lmk3) is lit steady cool white-blue with thin falling streaks on upright faces, so it no longer turns into a magenta square. Game look.
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(glLP.x>.004){vec3 c0=diffuseColor.rgb;if(c0.b>c0.r*1.12&&c0.b>.55){if(c0.g>c0.b*.83&&c0.g<c0.b*.93&&c0.r<c0.b*.5){float up=1.-smoothstep(.3,.7,abs(normalize(vLn).z));totalEmissiveRadiance+=vec3(.5,.74,1.)*(.28+up*.34*(.6+.4*sin(vLw.z*2.6+glLP.z*5.+lH(vec2(floor((vLw.x+vLw.y)*2.5),3.))*6.2832)))*glLP.x;}else{float hu=fract(glLP.z*.05+vLw.x*.012+vLw.y*.009);totalEmissiveRadiance+=mix(vec3(.2,.55,1.),.5+.5*cos(6.2832*(hu+vec3(0.,.33,.67))),.75)*(.65+.35*sin(glLP.z*1.3+vLz*1.7))*glLP.x;}}'
-     +'else{float fv=1.-smoothstep(.55,.8,abs(normalize(vLn).z));totalEmissiveRadiance+=c0*vec3(1.,.64,.34)*glLP.x*(.04+fv*.34*(.15+.85*exp(-max(vLz,0.)*.06))*(.8+.3*pow(1.-fract(vLz/7.5),4.)));}}');};
+     +'else{vec3 fn=normalize(vLn);float fv=1.-smoothstep(.55,.8,abs(fn.z)),fz=max(vLz,0.);vec2 fh=normalize(fn.xy+1e-4);float fp=.5+.5*cos(dot(vLw.xy,vec2(-fh.y,fh.x))*.785);diffuseColor.rgb*=1.-.6*glLP.x;totalEmissiveRadiance+=c0*vec3(1.,.64,.34)*glLP.x*(.04+fv*.5*(.12+.88*exp(-fz*.075))*(.8+.3*pow(1.-fract(vLz/7.5),4.))*mix(1.,.5+fp*fp,exp(-fz*.14)));}}');};
   m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'lbk';m.needsUpdate=true;}
 // facade shading, on every graphics level (GPU only, no extra draw calls). Uses the wall picture's alpha (255 = stone, 254 = glass/frames/curtains/units) and the 'fh' attribute
 // per wall vertex: x = height above the building's foot, y = building height, z = building seed 0..1. Parts without 'fh' (y = 0) are left alone.
