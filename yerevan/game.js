@@ -1906,8 +1906,8 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
               a.r=b.r;a.dir=b.dir;a.o=b.o;a.d=0;a.lk=cc[6]>.5?{p:pts,c:cc,L:cc[6]}:null;}}
           const q=pose(a);a.x=q[0];a.y=q[1];a.h=q[2];
           // vlights (look, game rule): brake lights while slowing harder than 1.2 m/s2 or standing (queue, red light), held 0.6 s so they do not flicker;
-          // indicator on the turning side from 45 m before the junction until the turn is done (heading change over ~20°)
-          a.bt=acc<-1.2||a.v<.4?.6:Math.max(0,a.bt-sec);let ls=a.bt>0?1:0;if(a.lk)ls|=a.ls&12;else if(a.nx&&a.nx.f===a.r&&a.nx.dir===a.dir&&a.r.cum.L-a.d<45){const ts=Math.sin(a.nx[1][2]-a.h);ls|=ts>.35?4:ts<-.35?8:0;}a.ls=ls;}
+          // indicator on the turning side from 45 m before the junction until the turn is done (heading change over ~37°, was ~20°: street bends no longer set half the cars blinking; npol)
+          a.bt=acc<-1.2||a.v<.4?.6:Math.max(0,a.bt-sec);let ls=a.bt>0?1:0;if(a.lk)ls|=a.ls&12;else if(a.nx&&a.nx.f===a.r&&a.nx.dir===a.dir&&a.r.cum.L-a.d<45){const ts=Math.sin(a.nx[1][2]-a.h);ls|=ts>.6?4:ts<-.6?8:0;}a.ls=ls;}
         for(let i=AG.length-1;i>=0;i--)if(AG[i].dead)AG.splice(i,1);
         for(const a of AG)put(a.x,a.y,a.h,a.col,undefined,0,a.ls);
         // signal heads: the list of signal approaches near the player is rebuilt when the player moves 80 m; lamps change colour every frame
