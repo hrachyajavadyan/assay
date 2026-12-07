@@ -853,7 +853,7 @@ const TEX={},SKY={};setTimeout(()=>{try{if(QLV>=1)texSet();}catch(e){}},60);
 function texSet(){const q=QLV>=2?'1k':'512';if(typeof TEXM==='undefined'||QLV<1)return null;if(TEX[q])return TEX[q].ok?TEX[q]:null;const S=TEX[q]={ok:false,n:0},L=new T.TextureLoader(),names=Object.keys(TEXM);let left=names.length*2;
   names.forEach(nm=>{['c','n'].forEach(k=>{L.load('tex/'+nm+'_'+k+'_'+q+'.jpg',x=>{x.wrapS=x.wrapT=T.RepeatWrapping;x.anisotropy=4;if(k==='c')SRGB(x);S[nm+'_'+k]=x;if(--left===0){S.ok=true;if(J3){if(window.LIFEON&&QLV<=1)window.NEEDRB=1;else startJ3();}}},undefined,()=>{left=-1;});});});return null;}
 // the hour that sets the light: the life game's clock when it runs, otherwise the traffic model's hour
-function lightHr(){try{if(window.LIFEON&&typeof LIFE!=='undefined'&&LIFE.me)return LIFE.me.min/60;}catch(e){}return hr;}
+function lightHr(){/* city view: the Time button's hour, if one is chosen (see city_view.js) */if(window.CITYON&&window.CITYHR!=null)return window.CITYHR;try{if(window.LIFEON&&typeof LIFE!=='undefined'&&LIFE.me)return LIFE.me.min/60;}catch(e){}return hr;}
 // how far an hour is into dusk (e), night (n) and lamp time (L), each 0..1 (game rule: dusk 17:45-19:30, lamps 18:30-19:30, night 20:15-21:30; morning back 05:30-07:30)
 function litK(h){h=((h%24)+24)%24;const s=(a,b)=>{const t=Math.max(0,Math.min(1,(h-a)/(b-a)));return t*t*(3-2*t);};return h>=12?{e:s(17.75,19.5),n:s(20.25,21.5),L:s(18.5,19.5)}:{e:1-s(6,7.5),n:1-s(5.5,6.75),L:1-s(6,7)};}
 let ENVX=null;
@@ -2598,6 +2598,12 @@ window.CITYON=true;
       if(((same<12&&quiet<3)||!tx)&&performance.now()-t0<6000){requestAnimationFrame(step);return;}requestAnimationFrame(()=>{if(J3)J3.burst=0;try{R3.compile(J3.scene,J3.cam);}catch(e){}st('ready');});};requestAnimationFrame(step);};
   // if the 3D city cannot start at all (no WebGL), still unlock the title after 12 s so the page is not stuck on the loading bar
   setTimeout(()=>{if(first&&window.__ygStage){first=false;window.__ygStage('ready');}},12000);
+  // 3. Time button (look only, a game rule: it changes the light, not the traffic model, which knows only the morning and the evening rush hour):
+  //    Auto = the hour of the chosen rush hour, then Noon, Dusk (19:00), Night (22:00). Sits above the Graphics button.
+  window.CITYHR=null;const TN=[['Auto',null],['Noon',12],['Dusk',19],['Night',22]];let ti=0;
+  const f1=frame;frame=function(ts){f1(ts);const g=document.getElementById('gfxB');if(!g||document.getElementById('timeB'))return;const b=document.createElement('button');b.id='timeB';b.type='button';b.className='plate';
+    b.style.cssText='position:absolute;left:14px;bottom:106px;z-index:6;font-size:12px;font-weight:600;padding:8px 11px;opacity:.92';const lab=()=>{b.textContent='Time: '+TN[ti][0];};lab();
+    b.onclick=()=>{ti=(ti+1)%TN.length;window.CITYHR=TN[ti][1];lab();};g.parentNode.appendChild(b);};
   // 2. the old flat map is gone: the back button only shows inside a crossroad (where it reads "<- City")
   const css=document.createElement('style');css.textContent='body:not(.jx) #jxBack{display:none!important}';document.head.appendChild(css);
 })();
