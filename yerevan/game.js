@@ -534,6 +534,8 @@ function landmarks3(T,LK,LM,opt){
   (function(){const q=LK.cascade;if(!q||!q.length)return;const W=p=>[p[0],-p[1]],n=q.length,m0=[(q[0][0][0]+q[0][1][0])/2,-(q[0][0][1]+q[0][1][1])/2],m1=[(q[n-1][2][0]+q[n-1][3][0])/2,-(q[n-1][2][1]+q[n-1][3][1])/2];
     const LEN=Math.hypot(m1[0]-m0[0],m1[1]-m0[1]),ang=Math.atan2(m1[1]-m0[1],m1[0]-m0[0])-PI/2,wd=Math.hypot(q[0][0][0]-q[0][1][0],q[0][0][1]-q[0][1][1]),S=LEN/n,TOT=opt.ht?Math.max(40,opt.ht(m1[0],m1[1])-opt.ht(m0[0],m0[1])):118,RISE=TOT/n,X=wd/2;
     const TRV=C('#f3ecdc'),TRD=C('#ddd2ba'),TRS=C('#cbbfa5');
+    // npol: the Cascade's water has its own tint (a little greener than WATER): by this the night shader lights it steady cool white-blue instead of the singing fountains' changing colours (see lmBlocks). Game look.
+    const CWAT=C('#42cdea');
     place('Cascade',m0[0],m0[1],ang,TOT,(b,d,w)=>{
       for(let k=0;k<n;k++){const y0=k*S,z0=k*RISE,z1=z0+RISE,sw=X*.36,cw=X-sw,run=S*.62,ns=10;
         // terrace mass (centre) with its front wall; side stair flights; outer parapets
@@ -543,10 +545,10 @@ function landmarks3(T,LK,LM,opt){
           b.quad([s*X,y0,0],[s*X,y0+run,0],[s*X,y0+run,z1+2],[s*X,y0,z0+2],TRV);b.quad([s*(X+1.2),y0,0],[s*(X+1.2),y0+run,0],[s*(X+1.2),y0+run,z1+2],[s*(X+1.2),y0,z0+2],TRV);b.quad([s*X,y0,z0+2],[s*X,y0+run,z1+2],[s*(X+1.2),y0+run,z1+2],[s*(X+1.2),y0,z0+2],TRD);
           b.box(s*(X+.6),y0+run+(S-run)/2,0,1.2,S-run,z1+2,TRV);});
         // front wall: carved panel, fountain niches, water sheet
-        const fy=y0+S*.14;rect(d,0,fy,1,0,cw*1.72,z0+1.6,RISE-3.6,TRD,.3);[-2,-1,1,2].forEach(i=>arch(d,i*cw*.34,fy,1,0,cw*.2,z0+3,RISE*.5,C('#6b6257'),1,.5));arch(d,0,fy,1,0,cw*.3,z0+3,RISE*.68,C('#6b6257'),1,.5);rect(d,0,fy,1,0,cw*.12,z0+3,RISE*.52,WATER,.7);rect(d,0,fy,1,0,cw*1.72,z1-2.2,.7,TRS,.5);
-        b.box(0,fy-3,z0,cw*.9,5,.9,TRD,0,WATER);
+        const fy=y0+S*.14;rect(d,0,fy,1,0,cw*1.72,z0+1.6,RISE-3.6,TRD,.3);[-2,-1,1,2].forEach(i=>arch(d,i*cw*.34,fy,1,0,cw*.2,z0+3,RISE*.5,C('#6b6257'),1,.5));arch(d,0,fy,1,0,cw*.3,z0+3,RISE*.68,C('#6b6257'),1,.5);rect(d,0,fy,1,0,cw*.12,z0+3,RISE*.52,CWAT,.7);rect(d,0,fy,1,0,cw*1.72,z1-2.2,.7,TRS,.5);
+        b.box(0,fy-3,z0,cw*.9,5,.9,TRD,0,CWAT);
         // terrace garden: pool and planters
-        const py=y0+S*.62;b.box(0,py,z1,cw*.8,S*.3,.8,TRD,0,WATER);[-1,1].forEach(s=>{b.box(s*cw*.72,py,z1,cw*.3,S*.3,.9,TRD,0,GREEN);b.ball(s*cw*.72,py,z1+2.2,1.9,GREEN,7);});
+        const py=y0+S*.62;b.box(0,py,z1,cw*.8,S*.3,.8,TRD,0,CWAT);[-1,1].forEach(s=>{b.box(s*cw*.72,py,z1,cw*.3,S*.3,.9,TRD,0,GREEN);b.ball(s*cw*.72,py,z1+2.2,1.9,GREEN,7);});
         b.box(0,y0+S-1,z1,X*2,1,1.6,TRV);}
       // sides and back wall close the mass
       return TOT+2;});
@@ -959,7 +961,8 @@ function lmBlocks(m){m.userData.lbk=1;const pb=m.onBeforeCompile,pk=m.customProg
    .replace('#include <color_fragment>','#include <color_fragment>\n{vec3 n=normalize(vLn);float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));if(abs(n.z)<.6&&lu>.25){vec2 h=normalize(n.xy+1e-4);float s=dot(vLw.xy,vec2(-h.y,h.x))*1.1,z=vLw.z*2.2,cy=floor(z),kp=mod(cy,2.)*.5,bx=floor(s+kp);vec2 f=fract(vec2(s+kp,z)),w=fwidth(vec2(s,z));float j=lH(vec2(bx,cy)),j2=lH(vec2(cy,bx)+7.),fo=1.-smoothstep(.08,.3,max(w.x,w.y));float jn=max(1.-smoothstep(0.,max(w.y*1.2,.03),min(f.y,1.-f.y)),1.-smoothstep(0.,max(w.x*1.2,.02),min(f.x,1.-f.x)))*fo;diffuseColor.rgb*=(1.-.14*jn)*(1.+((j-.5)*.12+(j2-.5)*vec3(.06,0.,-.07))*(.4+.6*fo));}}')
    // glnight: at night the landmarks are floodlit warm from below (walls brightest near the foot, a little brighter under each 7.5 m storey line; tops and roofs only a little),
    // and their fountains glow from inside, slowly changing colour as the singing fountains do (water = the model's blue and foam colours)
-   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(glLP.x>.004){vec3 c0=diffuseColor.rgb;if(c0.b>c0.r*1.12&&c0.b>.55){float hu=fract(glLP.z*.05+vLw.x*.012+vLw.y*.009);totalEmissiveRadiance+=mix(vec3(.2,.55,1.),.5+.5*cos(6.2832*(hu+vec3(0.,.33,.67))),.75)*(.65+.35*sin(glLP.z*1.3+vLz*1.7))*glLP.x;}'
+   // npol: the Cascade's water (its own greener tint: g between .83 b and .93 b, r under .5 b, so no other landmark colour matches; see lmk3) is lit steady cool white-blue with thin falling streaks on upright faces, so it no longer turns into a magenta square. Game look.
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(glLP.x>.004){vec3 c0=diffuseColor.rgb;if(c0.b>c0.r*1.12&&c0.b>.55){if(c0.g>c0.b*.83&&c0.g<c0.b*.93&&c0.r<c0.b*.5){float up=1.-smoothstep(.3,.7,abs(normalize(vLn).z));totalEmissiveRadiance+=vec3(.5,.74,1.)*(.28+up*.34*(.6+.4*sin(vLw.z*2.6+glLP.z*5.+lH(vec2(floor((vLw.x+vLw.y)*2.5),3.))*6.2832)))*glLP.x;}else{float hu=fract(glLP.z*.05+vLw.x*.012+vLw.y*.009);totalEmissiveRadiance+=mix(vec3(.2,.55,1.),.5+.5*cos(6.2832*(hu+vec3(0.,.33,.67))),.75)*(.65+.35*sin(glLP.z*1.3+vLz*1.7))*glLP.x;}}'
      +'else{float fv=1.-smoothstep(.55,.8,abs(normalize(vLn).z));totalEmissiveRadiance+=c0*vec3(1.,.64,.34)*glLP.x*(.04+fv*.34*(.15+.85*exp(-max(vLz,0.)*.06))*(.8+.3*pow(1.-fract(vLz/7.5),4.)));}}');};
   m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'lbk';m.needsUpdate=true;}
 // facade shading, on every graphics level (GPU only, no extra draw calls). Uses the wall picture's alpha (255 = stone, 254 = glass/frames/curtains/units) and the 'fh' attribute
