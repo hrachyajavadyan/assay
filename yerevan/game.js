@@ -1709,6 +1709,14 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
         bx(g,w,d,H,MM(TX.glass('#2a4f7a','#6fa0cf')),0,0,0,6,3.6);for(let z=6;z<H;z+=6)bx(g,w+.4,d+.4,.9,PL(0xeef0f2),0,0,z,6,2);bx(g,w*.6,d*.7,H*.18,MM(TX.glass('#2a4f7a','#6fa0cf')),-w*.1,0,H,5,3.6);bx(g,w*.4,d+.6,H*.4,PL(0xf1f2f4),w*.3,0,0,4,4);return{g,top:H*1.18};};
       R['Haybusak University of Yerevan']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(16,h0)+1;
         bx(g,w,d,H,MM(TX.wins('#a8553f','#3c474f','#8e4632')),0,0,0,4,3.6);bx(g,w*.16,d*.5,H*1.5,MM(TX.wins('#b4603f','#3c474f','#8e4632')),0,d*.1,0,3,3.6);bx(g,w*.2,3,.7,PL(0x2f7a5c),0,d/2+1.4,H*.55,3,3);return{g,top:H*1.5};};
+      R['Central Bank of Armenia']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(22,h0)+1;
+        bx(g,w,d,H,MM(TX.wins('#d8d2c4','#4a5560','#c9c2b2')),0,0,0,4.2,3.8);bx(g,w+.8,d+.8,1.2,PL(0xe6e1d4),0,0,H,4,4);bx(g,w*.22,2.4,H*.78,PL(0xded8ca),0,d/2+1.2,0,4,4);bx(g,w*.1,.8,H*.4,PL(0x8a5a2b),0,d/2+2.5,0,2,2);for(let i=-1;i<=1;i+=2)bx(g,1.2,1.2,H*.7,PL(0xe9e4d8),i*w*.1,d/2+2.6,0,2,2);return{g,top:H+1.2};};
+      R['Yerevan Municipality Building']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(24,h0)+1,tw=Math.min(d*.9,14);
+        bx(g,w,d,H,MM(TX.brownstone()),0,0,0,6,6);bx(g,w+.6,d+.6,1,PL(0xb88a66),0,0,H,4,4);bx(g,tw,tw,H*2.3,MM(TX.brownstone()),w/2-tw/2-1,0,0,5,5);bx(g,tw*.6,tw*.6,H*.5,MM(TX.brownstone()),w/2-tw/2-1,0,H*2.3,4,4);bx(g,2.6,.5,2.6,PL(0xf1ece0),w/2-tw/2-1,tw/2+.3,H*1.9,2,2);return{g,top:H*2.8};};
+      R['DoubleTree by Hilton Hotel Yerevan City Centre']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(50,h0)+1;
+        bx(g,w,d,H,MM(TX.glass('#2a5f8f','#8fc4e6')),0,0,0,6,3.6);bx(g,w*1.04,d*1.04,6,PL(0xcfd4d8),0,0,0,6,6);bx(g,w*.6,d*.6,H*.14,MM(TX.glass('#2a5f8f','#8fc4e6')),0,0,H,5,3.6);bx(g,w*.62,d*.62,.8,PL(0xe8ecee),0,0,H+H*.14,4,4);return{g,top:H*1.16};};
+      R['Park Inn by Radisson']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(36,h0)+1;
+        bx(g,w,d,H,MM(TX.glass('#1d2a36','#4b6377')),0,0,0,5,3.4);bx(g,w,d+.6,6,PL(0x2b3138),0,0,0,5,5);for(let z=9;z<H;z+=3.4)bx(g,w+.3,d+.3,.4,PL(0x59636c),0,0,z,6,2);bx(g,w*.5,2,2.4,PL(0x3a2b6e,{emissive:0x14082e}),0,d/2+.8,H*.55,4,2);return{g,top:H+1};};
       return R;})();
     const REAL=RB;
     // Northern Avenue: the buildings along the pedestrian street (OSM lines in CITYNAVE) get the pink-tuff wall colour (the landmark stone) over the arcade shop floor, as the real avenue has; this changes colour only (the OSM footprints and heights stay)
@@ -1723,6 +1731,8 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
     CITYPLACES.forEach(q=>{try{const nm=q[0],x=q[1],y=-q[2],fi=q[3],gk=q[4],rl=REAL[nm];let top=q[5]||0;
       if(rl&&fi>=0&&BB[fi]){if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push(rl);else top=putReal(rl,fi);}
       const sp=tag((GS[gk]||'')+nm);sp.position.set(x,y,(top||10)+14+HT(x,y));tags.add(sp);}catch(e){console.warn('place',q[0],e);}});
+    // more named buildings outside CITYPLACES: [RB name, footprint index] (indices from the OSM footprints in main/bld.json)
+    [['Central Bank of Armenia',22941],['Yerevan Municipality Building',6065],['DoubleTree by Hilton Hotel Yerevan City Centre',23912],['Park Inn by Radisson',64882]].forEach(([nm,fi])=>{try{const rl=REAL[nm];if(!rl||!BB[fi])return;if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push(rl);else putReal(rl,fi);}catch(e){console.warn('extra',nm,e);}});
     // Stadiums: outline = OpenStreetMap way (leisure=stadium); the stands are stepped rings (game shapes, heights are estimates, not measured). Hrazdan: red, orange and yellow seat rings and four floodlight masts (as seen in photos 9 Dec 2026). Republican: brick-red arcade wall with a teal roof ring.
     if(window.CITYSTAD)window.CITYSTAD.forEach(s=>{try{const P=s.p.map(v=>[v[0],-v[1]]);let cx=0,cy=0,z0=1e9,z1=-1e9;P.forEach(v=>{cx+=v[0];cy+=v[1];const hz=HT(v[0],v[1]);z0=Math.min(z0,hz);z1=Math.max(z1,hz);});cx/=P.length;cy/=P.length;const lift=z1-z0,zc=Math.max(0,HT(cx,cy)-z0);
       const L=P.map(v=>[v[0]-cx,v[1]-cy]),mat=c=>new T.MeshStandardMaterial({color:c,roughness:.75,flatShading:true}),G=new T.Group();
