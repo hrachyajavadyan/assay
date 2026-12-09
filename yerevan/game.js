@@ -1727,6 +1727,8 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
         bx(g,w,d,H,MM(TX.wins('#c9733f','#3a3330','#a95a2e')),0,0,0,4,3.8);bx(g,w+.6,d+.6,.9,PL(0xe0b48a),0,0,H,4,4);for(let i=0;i<n;i++)bx(g,1.6,.5,H*.45,PL(0x3a3028),-w/2+(i+.5)*w/n,d/2+.2,H*.2,2,2);return{g,top:H+1};};
       R['"Avant-Garde" Hotel']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(18,h0)+1;
         bx(g,w,d,H,MM(TX.greyfl()),0,0,0,10,6);bx(g,w*.22,3.2,H*.95,MM(TX.glass('#1e2a34','#4a6070')),0,d/2+1.4,0,3,3.6);bx(g,w*1.02,d*1.02,.8,PL(0xeceae4),0,0,H,4,4);return{g,top:H+1};};
+      R['Dave Hotel Yerevan']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(34,h0)+1;
+        bx(g,w,d,H,MM(TX.glass('#1c2d4a','#4f6f9a')),0,0,0,5,3.4);bx(g,w*1.02,d*1.02,7,PL(0xb89a5a,{emissive:0x20180a}),0,0,0,4,4);bx(g,w*.5,d*.5,1.2,PL(0xcfd2d6),0,0,H,4,4);return{g,top:H+1.2};};
       return R;})();
     const REAL=RB;
     // Northern Avenue: the buildings along the pedestrian street (OSM lines in CITYNAVE) get the pink-tuff wall colour (the landmark stone) over the arcade shop floor, as the real avenue has; this changes colour only (the OSM footprints and heights stay)
@@ -1742,7 +1744,7 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
       if(rl&&fi>=0&&BB[fi]){if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push(rl);else top=putReal(rl,fi);}
       const sp=tag((GS[gk]||'')+nm);sp.position.set(x,y,(top||10)+14+HT(x,y));tags.add(sp);}catch(e){console.warn('place',q[0],e);}});
     // more named buildings outside CITYPLACES: [RB name, footprint index] (indices from the OSM footprints in main/bld.json)
-    [['Central Bank of Armenia',22941],['Yerevan Municipality Building',6065],['DoubleTree by Hilton Hotel Yerevan City Centre',23912],['Park Inn by Radisson',64882],['Yerevan Ararat Wine Brandy Vodka Factory',23471],['Best Western Congress Hotel',3],['Embassy of Russian Federation',905],['Fundamental Scientific Library',2914],['"Avant-Garde" Hotel',9050]].forEach(([nm,fi])=>{try{const rl=REAL[nm];if(!rl||!BB[fi])return;if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push(rl);else putReal(rl,fi);}catch(e){console.warn('extra',nm,e);}});
+    [['Central Bank of Armenia',22941],['Yerevan Municipality Building',6065],['DoubleTree by Hilton Hotel Yerevan City Centre',23912],['Park Inn by Radisson',64882],['Yerevan Ararat Wine Brandy Vodka Factory',23471],['Best Western Congress Hotel',3],['Embassy of Russian Federation',905],['Fundamental Scientific Library',2914],['"Avant-Garde" Hotel',9050],['Dave Hotel Yerevan',64667]].forEach(([nm,fi])=>{try{const rl=REAL[nm];if(!rl||!BB[fi])return;if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push(rl);else putReal(rl,fi);}catch(e){console.warn('extra',nm,e);}});
     // Stadiums: outline = OpenStreetMap way (leisure=stadium); the stands are stepped rings (game shapes, heights are estimates, not measured). Hrazdan: red, orange and yellow seat rings and four floodlight masts (as seen in photos 9 Dec 2026). Republican: brick-red arcade wall with a teal roof ring.
     if(window.CITYSTAD)window.CITYSTAD.forEach(s=>{try{const P=s.p.map(v=>[v[0],-v[1]]);let cx=0,cy=0,z0=1e9,z1=-1e9;P.forEach(v=>{cx+=v[0];cy+=v[1];const hz=HT(v[0],v[1]);z0=Math.min(z0,hz);z1=Math.max(z1,hz);});cx/=P.length;cy/=P.length;const lift=z1-z0,zc=Math.max(0,HT(cx,cy)-z0);
       const L=P.map(v=>[v[0]-cx,v[1]-cy]),mat=c=>new T.MeshStandardMaterial({color:c,roughness:.75,flatShading:true}),G=new T.Group();
