@@ -1648,6 +1648,15 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
         bx(g,w*.14,d*.5,H+22,TF,0,0,0,7,9);bx(g,w*.16,d*.56,3,SD,0,0,H+22,6,6);
         const sp=new T.Mesh(new T.ConeGeometry(2.6,30,4),SD);sp.rotation.x=Math.PI/2;sp.position.set(0,0,H+25+15);sp.castShadow=true;g.add(sp);
         bx(g,w*.1,.8,H-3,PL(0x4a3a30),0,d*.45+.1,0,3,3);return{g,top:H+55};};
+      R['Rio Mall']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(14,h0);
+        bx(g,w,d,H,MM(TX.wins('#c7ad86','#46678a','#b39871')),0,0,0,3.8,3.6);bx(g,w*.24,d*.4,H+5,MM(TX.glass('#3d5f86','#86a8c8')),w*.22,d*.3,0,6,3.5);
+        bx(g,w*.3,.7,3.4,PL(0x2a6fb5,{emissive:0x061a30}),-w*.1,d/2+.15,H-4.5,3,3);return{g,top:H+5};};
+      R['Megamall Armenia']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(16,h0);
+        bx(g,w,d,H,MM(TX.longwin()),0,0,0,32,H);bx(g,w*.2,d*.3,H+5,MM(TX.glass('#3c4f66','#8ea6c0')),-w*.3,d*.35,0,6,3.5);
+        bx(g,w*.12,.9,4,PL(0xc4262f,{emissive:0x300004}),-w*.3,d/2+.3,H-5,3,3);bx(g,w,d,1.2,PL(0xb9bcc2),0,0,H,4,4);return{g,top:H+5};};
+      R['Tashir shopping centre']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(30,h0);
+        bx(g,w,d,H,MM(TX.glass('#2d7d78','#76bdb2')),0,0,0,5,3.6);bx(g,w+.4,d+.4,5,PL(0xd9cfb4),0,0,0,4,4);
+        bx(g,w*.7,.8,3.2,PL(0x1f8a4a,{emissive:0x04200d}),0,d/2+.25,H-5,3,3);bx(g,w*.5,d*.5,3,PL(0x5f8f8a),0,0,H,4,4);return{g,top:H+3};};
       return R;})();
     const REAL=RB;
     // Northern Avenue: the buildings along the pedestrian street (OSM lines in CITYNAVE) get the pink-tuff wall colour (the landmark stone) over the arcade shop floor, as the real avenue has; this changes colour only (the OSM footprints and heights stay)
