@@ -1618,6 +1618,10 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
         magenta:()=>CT('mg',64,64,(g,w,h)=>{g.fillStyle='#262a31';g.fillRect(0,0,w,h);g.fillStyle='#d6247f';g.fillRect(8,8,12,48);g.fillRect(44,8,12,48);g.beginPath();g.moveTo(8,8);g.lineTo(32,36);g.lineTo(56,8);g.lineTo(56,22);g.lineTo(32,50);g.lineTo(8,22);g.fill();}),
         longwin:()=>CT('lw',128,64,(g,w,h)=>{g.fillStyle='#e6e3dc';g.fillRect(0,0,w,h);g.fillStyle='#46606c';g.fillRect(0,10,w,34);g.fillStyle='#e6e3dc';for(let i=0;i<8;i++)g.fillRect(i*16+14,10,2,34);})};
       TX.tuff=()=>CT('tf',64,80,(g,w,h)=>{g.fillStyle='#cf9167';g.fillRect(0,0,w,h);g.fillStyle='#e0b085';g.fillRect(0,0,w,5);g.fillRect(0,62,w,4);g.fillStyle='#5d4638';for(let k=0;k<2;k++){const x=6+k*30;g.fillRect(x,26,20,34);g.beginPath();g.arc(x+10,26,10,Math.PI,0);g.fill();}});
+      TX.ochre=()=>CT('oc',64,64,(g,w,h)=>{g.fillStyle='#d99a45';g.fillRect(0,0,w,h);g.fillStyle='#8f5b24';for(let r=0;r<2;r++){g.fillRect(0,r*32+26,w,6);}g.fillStyle='#35454f';g.fillRect(6,6,22,18);g.fillRect(36,6,22,18);g.fillRect(6,38,22,18);g.fillRect(36,38,22,18);});
+      TX.port=()=>CT('po',64,64,(g,w,h)=>{g.fillStyle='#d8c49c';g.fillRect(0,0,w,h);g.fillStyle='#b79e72';g.fillRect(0,0,w,4);g.fillStyle='#efe6cf';g.beginPath();g.arc(32,32,20,0,6.3);g.fill();g.fillStyle='#2f4a44';g.beginPath();g.arc(32,32,16,0,6.3);g.fill();g.fillStyle='#8aa79c';g.fillRect(16,30,32,3);});
+      TX.white=()=>CT('wh',128,64,(g,w,h)=>{g.fillStyle='#eceae6';g.fillRect(0,0,w,h);g.fillStyle='#9aa3ab';g.fillRect(0,40,w,3);});
+      TX.front=()=>CT('fr',64,64,(g,w,h)=>{g.fillStyle='#e8e6e1';g.fillRect(0,0,w,h);g.fillStyle='#3c5668';g.fillRect(0,34,w,26);g.fillStyle='#dcdad4';for(let i=0;i<4;i++)g.fillRect(i*16+7,34,2,26);});
       const uv=(G,a,b)=>{const u=G.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*a,u.getY(i)*b);};
       const mk=(m,tw,th)=>{const t=m.map.clone();t.needsUpdate=true;t.repeat.set(1,1);return m;};
       const MM=(tex,col)=>new T.MeshStandardMaterial({map:tex,color:col||0xffffff,roughness:.55,metalness:.1}),ROOF=PL(0x8a8a86);
@@ -1657,14 +1661,33 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
       R['Tashir shopping centre']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(30,h0);
         bx(g,w,d,H,MM(TX.glass('#2d7d78','#76bdb2')),0,0,0,5,3.6);bx(g,w+.4,d+.4,5,PL(0xd9cfb4),0,0,0,4,4);
         bx(g,w*.7,.8,3.2,PL(0x1f8a4a,{emissive:0x04200d}),0,d/2+.25,H-5,3,3);bx(g,w*.5,d*.5,3,PL(0x5f8f8a),0,0,H,4,4);return{g,top:H+3};};
+      R['Erebuni Mall']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(13,h0);
+        bx(g,w,d,H,MM(TX.white()),0,0,0,36,H);bx(g,w*.7,.6,H*.45,MM(TX.front()),0,d/2+.1,0,12,6);bx(g,w*.16,.8,3.4,PL(0xc4262f,{emissive:0x300004}),-w*.3,d/2+.3,H-4.5,3,3);
+        bx(g,5,5,28,MM(TX.magenta()),w/2-9,d/2+3,0,5,7);return{g,top:H+3};};
+      R['Eurobaza shopping centre']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(10,h0);
+        bx(g,w,d,H,MM(TX.white()),0,0,0,30,H);bx(g,w*.34,.6,H*.7,MM(TX.front()),0,d/2+.1,0,10,6);bx(g,w*.3,.8,3,PL(0x1f5fae,{emissive:0x041428}),0,d/2+.3,H-4,3,3);return{g,top:H+2};};
+      R['IT Park']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(17,h0)+1.2,P=MM(TX.port());
+        bx(g,w,d,H,P,0,0,0,11,11);bx(g,w*.7,d*.8,H*.26,P,-w*.1,0,H,11,11);bx(g,w*.28,.8,H*.5,PL(0x3b4a52),w*.3,d/2+.1,0,3,3);return{g,top:H*1.26};};
+      R['Baghramyan 59']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(60,h0),O=MM(TX.ochre());
+        bx(g,w,d,H,O,0,0,0,9,9);bx(g,w*.7,d*.7,7,O,0,0,H,9,9);bx(g,w*.3,d*.3,4,PL(0x8f5b24),0,0,H+7,4,4);return{g,top:H+11};};
+      R['Mamikonyants 41']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(65,h0)+1,r=Math.max(w,d)/2*1.03;
+        cyl(g,r,H,MM(TX.ochre(),0xe0a070),0,0,0,9,9);cyl(g,r*.7,5,PL(0x8f5b24),0,0,H,4,4);return{g,top:H+5};};
+      R['American University of Armenia and Russian-Armenian University']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(16,h0);
+        bx(g,w*.62,d,H,MM(TX.wins('#d7b98c','#4d5f6b','#c4a074')),-w*.19,0,0,4,4);bx(g,w*.38,d,H*.82,MM(TX.glass('#46606c','#9ab3bf')),w*.31,0,0,6,3.5);
+        bx(g,w*.2,.8,H*.7,PL(0x5a463a),-w*.19,d/2+.1,0,3,3);bx(g,w*.62,d,1,PL(0xb9a27a),-w*.19,0,H,4,4);return{g,top:H+2};};
       return R;})();
     const REAL=RB;
     // Northern Avenue: the buildings along the pedestrian street (OSM lines in CITYNAVE) get the pink-tuff wall colour (the landmark stone) over the arcade shop floor, as the real avenue has; this changes colour only (the OSM footprints and heights stay)
     if(window.CITYNAVE){try{BB.forEach((b,i)=>{if(b.h<9||b.p.length<4)return;let best=1e9;b.p.forEach(v=>{const mx=v[0],my=v[1];CITYNAVE.forEach(L=>{for(let k=0;k+1<L.length;k++){const ax=L[k][0],ay=-L[k][1],bx2=L[k+1][0],by2=-L[k+1][1],dx=bx2-ax,dy=by2-ay,t=Math.max(0,Math.min(1,((mx-ax)*dx+(my-ay)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(mx-ax-t*dx,my-ay-t*dy));}});});if(best<24)NAVE[i]=1;});}catch(e){console.warn('northern avenue',e);}}
-    CITYPLACES.forEach(q=>{try{const nm=q[0],x=q[1],y=-q[2],fi=q[3],gk=q[4],rl=REAL[nm];let top=q[5]||0;
-      if(rl&&fi>=0&&BB[fi]){const P=BB[fi].p;let best=null;for(let j=0;j<P.length;j++){const a=P[j],b2=P[(j+1)%P.length],t=Math.atan2(b2[1]-a[1],b2[0]-a[0]),c=Math.cos(t),s2=Math.sin(t);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const v of P){const u=v[0]*c+v[1]*s2,w=-v[0]*s2+v[1]*c;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,w);y1=Math.max(y1,w);}const A=(x1-x0)*(y1-y0);if(!best||A<best.A)best={A,t,c,s:s2,x0,x1,y0,y1};}
+    // far buildings arrive late (region files, event 'ygbld'): their stand-in has no shape yet, so the real shape waits for it
+    const PEND={},putReal=(rl,fi)=>{const P=BB[fi].p;let best=null;for(let j=0;j<P.length;j++){const a=P[j],b2=P[(j+1)%P.length],t=Math.atan2(b2[1]-a[1],b2[0]-a[0]),c=Math.cos(t),s2=Math.sin(t);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const v of P){const u=v[0]*c+v[1]*s2,w=-v[0]*s2+v[1]*c;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,w);y1=Math.max(y1,w);}const A=(x1-x0)*(y1-y0);if(!best||A<best.A)best={A,t,c,s:s2,x0,x1,y0,y1};}
         let W=best.x1-best.x0,Dd=best.y1-best.y0,tt=best.t;const u=(best.x0+best.x1)/2,w=(best.y0+best.y1)/2,cx=u*best.c-w*best.s,cy=u*best.s+w*best.c;if(Dd>W){const q=W;W=Dd;Dd=q;tt+=Math.PI/2;}
-        let z0=1e9;P.forEach(v=>{z0=Math.min(z0,HT(v[0],v[1]));});const o=rl(W+.5,Dd+.5,BB[fi].h);o.g.position.set(cx,cy,z0-.4);o.g.rotation.z=tt;sc.add(o.g);top=o.top;}
+        let z0=1e9;P.forEach(v=>{z0=Math.min(z0,HT(v[0],v[1]));});const o=rl(W+.5,Dd+.5,BB[fi].h);o.g.position.set(cx,cy,z0-.4);o.g.rotation.z=tt;sc.add(o.g);return o.top;};
+    if(window.__ygRealH)removeEventListener('ygbld',window.__ygRealH);
+    window.__ygRealH=e=>{(e.detail||[]).forEach(i=>{const L=PEND[i];if(!L)return;delete PEND[i];L.forEach(r=>{try{putReal(r,i);}catch(er){console.warn('real late',er);}});});};
+    addEventListener('ygbld',window.__ygRealH);
+    CITYPLACES.forEach(q=>{try{const nm=q[0],x=q[1],y=-q[2],fi=q[3],gk=q[4],rl=REAL[nm];let top=q[5]||0;
+      if(rl&&fi>=0&&BB[fi]){if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push(rl);else top=putReal(rl,fi);}
       const sp=tag((GS[gk]||'')+nm);sp.position.set(x,y,(top||10)+14+HT(x,y));tags.add(sp);}catch(e){console.warn('place',q[0],e);}});
     // Stadiums: outline = OpenStreetMap way (leisure=stadium); the stands are stepped rings (game shapes, heights are estimates, not measured). Hrazdan: red, orange and yellow seat rings and four floodlight masts (as seen in photos 9 Dec 2026). Republican: brick-red arcade wall with a teal roof ring.
     if(window.CITYSTAD)window.CITYSTAD.forEach(s=>{try{const P=s.p.map(v=>[v[0],-v[1]]);let cx=0,cy=0,z0=1e9,z1=-1e9;P.forEach(v=>{cx+=v[0];cy+=v[1];const hz=HT(v[0],v[1]);z0=Math.min(z0,hz);z1=Math.max(z1,hz);});cx/=P.length;cy/=P.length;const lift=z1-z0,zc=Math.max(0,HT(cx,cy)-z0);
