@@ -1737,14 +1737,26 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
     const PEND={},putReal=(rl,fi)=>{const P=BB[fi].p;let best=null;for(let j=0;j<P.length;j++){const a=P[j],b2=P[(j+1)%P.length],t=Math.atan2(b2[1]-a[1],b2[0]-a[0]),c=Math.cos(t),s2=Math.sin(t);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const v of P){const u=v[0]*c+v[1]*s2,w=-v[0]*s2+v[1]*c;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,w);y1=Math.max(y1,w);}const A=(x1-x0)*(y1-y0);if(!best||A<best.A)best={A,t,c,s:s2,x0,x1,y0,y1};}
         let W=best.x1-best.x0,Dd=best.y1-best.y0,tt=best.t;const u=(best.x0+best.x1)/2,w=(best.y0+best.y1)/2,cx=u*best.c-w*best.s,cy=u*best.s+w*best.c;if(Dd>W){const q=W;W=Dd;Dd=q;tt+=Math.PI/2;}
         let z0=1e9;P.forEach(v=>{z0=Math.min(z0,HT(v[0],v[1]));});const o=rl(W+.5,Dd+.5,BB[fi].h);o.g.position.set(cx,cy,z0-.4);o.g.rotation.z=tt;sc.add(o.g);return o.top;};
+    // footprint-following volume for curved or L-shaped outlines: the real OSM polygon is extruded in layers (base, body, roof cap), pushed 0.4 m outward so it covers the old block. spec = {h,wall,base,cap,floors}; colours and heights are game estimates.
+    const putPoly=(sp,fi)=>{const P=BB[fi].p;let cx=0,cy=0,z0=1e9;P.forEach(v=>{cx+=v[0];cy+=v[1];z0=Math.min(z0,HT(v[0],v[1]));});cx/=P.length;cy/=P.length;
+      let Q=P.map(v=>[v[0]-cx,v[1]-cy]);if(Q.length>2&&Math.hypot(Q[0][0]-Q[Q.length-1][0],Q[0][1]-Q[Q.length-1][1])<.01)Q.pop();let ar=0;Q.forEach((u,i)=>{const w=Q[(i+1)%Q.length];ar+=u[0]*w[1]-w[0]*u[1];});const sg=ar>0?1:-1,nQ=Q.length;
+      const L=Q.map((v,i)=>{const p=Q[(i+nQ-1)%nQ],n2=Q[(i+1)%nQ];let e1x=v[0]-p[0],e1y=v[1]-p[1],e2x=n2[0]-v[0],e2y=n2[1]-v[1];const l1=Math.hypot(e1x,e1y)||1,l2=Math.hypot(e2x,e2y)||1;let nx=sg*(e1y/l1+e2y/l2),ny=-sg*(e1x/l1+e2x/l2);const nl=Math.hypot(nx,ny)||1;const m=Math.min(2,2/nl);return new T.Vector2(v[0]+nx/nl*.5*m,v[1]+ny/nl*.5*m);});
+      const H=Math.max(sp.h||0,(BB[fi].h||10))+1.5,mt=c=>new T.MeshStandardMaterial({color:c,roughness:.8,flatShading:true}),G=new T.Group();
+      const lay=(z,h,c,gr)=>{const m=new T.Mesh(new T.ExtrudeGeometry(new T.Shape(L),{depth:h,bevelEnabled:false}),mt(c));m.position.z=z;m.castShadow=m.receiveShadow=true;G.add(m);return m;};
+      const bh=Math.min(4,H*.25);lay(-.6,bh+.6,sp.base||0x5f5a54);
+      const n=1,bd=(H-bh-.8);for(let i=0;i<n;i++)lay(bh+i*bd,bd+.05,sp.wall||0xd9d2c4);
+      lay(H-.8,.8,sp.cap||0x6d6a66);
+      G.position.set(cx,cy,z0);sc.add(G);};
     if(window.__ygRealH)removeEventListener('ygbld',window.__ygRealH);
-    window.__ygRealH=e=>{(e.detail||[]).forEach(i=>{const L=PEND[i];if(!L)return;delete PEND[i];L.forEach(r=>{try{putReal(r,i);}catch(er){console.warn('real late',er);}});});};
+    window.__ygRealH=e=>{(e.detail||[]).forEach(i=>{const L=PEND[i];if(!L)return;delete PEND[i];L.forEach(r=>{try{if(r.poly)putPoly(r.poly,i);else putReal(r,i);}catch(er){console.warn('real late',er);}});});};
     addEventListener('ygbld',window.__ygRealH);
     CITYPLACES.forEach(q=>{try{const nm=q[0],x=q[1],y=-q[2],fi=q[3],gk=q[4],rl=REAL[nm];let top=q[5]||0;
       if(rl&&fi>=0&&BB[fi]){if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push(rl);else top=putReal(rl,fi);}
       const sp=tag((GS[gk]||'')+nm);sp.position.set(x,y,(top||10)+14+HT(x,y));tags.add(sp);}catch(e){console.warn('place',q[0],e);}});
     // more named buildings outside CITYPLACES: [RB name, footprint index] (indices from the OSM footprints in main/bld.json)
     [['Central Bank of Armenia',22941],['Yerevan Municipality Building',6065],['DoubleTree by Hilton Hotel Yerevan City Centre',23912],['Park Inn by Radisson',64882],['Yerevan Ararat Wine Brandy Vodka Factory',23471],['Best Western Congress Hotel',3],['Embassy of Russian Federation',905],['Fundamental Scientific Library',2914],['"Avant-Garde" Hotel',9050],['Dave Hotel Yerevan',64667]].forEach(([nm,fi])=>{try{const rl=REAL[nm];if(!rl||!BB[fi])return;if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push(rl);else putReal(rl,fi);}catch(e){console.warn('extra',nm,e);}});
+    // curved / L-shaped buildings that follow their real footprint (see putPoly); colours and heights are estimates, no exterior reference was looked up
+    [[5,{h:18,wall:0xdcd0b8,base:0x7a6e5e,cap:0x7a746c}],[71939,{h:22,wall:0xb88b72,base:0x8a6a58,cap:0x6d5a4c}],[21,{h:30,wall:0xcfcdc7,base:0x6c6a66,cap:0x56545a,floors:6,band:0x9aa4ad}],[829,{h:28,wall:0xd8c9a8,base:0x7a6e5e,cap:0x6a5c4c,floors:5,band:0xa89a7c}]].forEach(([fi,sp])=>{try{if(!BB[fi])return;if(BB[fi].p[0][0]===-1000000)(PEND[fi]||(PEND[fi]=[])).push({poly:sp});else putPoly(sp,fi);}catch(e){console.warn('poly',fi,e);}});
     // Stadiums: outline = OpenStreetMap way (leisure=stadium); the stands are stepped rings (game shapes, heights are estimates, not measured). Hrazdan: red, orange and yellow seat rings and four floodlight masts (as seen in photos 9 Dec 2026). Republican: brick-red arcade wall with a teal roof ring.
     if(window.CITYSTAD)window.CITYSTAD.forEach(s=>{try{const P=s.p.map(v=>[v[0],-v[1]]);let cx=0,cy=0,z0=1e9,z1=-1e9;P.forEach(v=>{cx+=v[0];cy+=v[1];const hz=HT(v[0],v[1]);z0=Math.min(z0,hz);z1=Math.max(z1,hz);});cx/=P.length;cy/=P.length;const lift=z1-z0,zc=Math.max(0,HT(cx,cy)-z0);
       const L=P.map(v=>[v[0]-cx,v[1]-cy]),mat=c=>new T.MeshStandardMaterial({color:c,roughness:.75,flatShading:true}),G=new T.Group();
