@@ -1695,6 +1695,14 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
         bx(g,w,d,10,MM(TX.cols()),0,0,0,6,9);bx(g,w,d,H-10,MM(TX.peach()),0,0,10,8,8);bx(g,w*.4,d*.4,4,PL(0xb9a47c),0,0,H,4,4);return{g,top:H+4};};
       R['Izmirlian Medical Center']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(22,h0);
         bx(g,w,d,H,MM(TX.yellowhosp()),0,0,0,9,9);cyl(g,Math.min(9,d*.22),1.6,PL(0xe9e2d2),0,d/2+4,5.4,3,3);bx(g,3,.6,2.6,PL(0xc4262f,{emissive:0x300004}),0,d/2+.3,H-3,3,3);return{g,top:H+1};};
+      R['Business Center 34']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(13,h0)+1;
+        bx(g,w,d,H,MM(TX.wins('#a8603c','#36424a','#c98c62')),0,0,0,3.8,3.6);bx(g,w*.22,.8,H*.6,PL(0x26343c),0,d/2+.2,0,3,3);bx(g,w*.22,.8,2.2,PL(0xd9b98a),0,d/2+.5,H*.6,3,3);return{g,top:H+1};};
+      R['TGA business centre']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(24,h0)+1;
+        bx(g,w,d,H,MM(TX.glass('#26333f','#5f7c93')),0,0,0,6,3.6);bx(g,w*.34,d+.4,H+3,MM(TX.brownstone()),-w*.33,0,0,8,8);return{g,top:H+3};};
+      R['Aria Residence']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(52,h0)+1;
+        bx(g,w,d,H,MM(TX.wins('#ecebe6','#4a5560','#d6d4cc')),0,0,0,4,3.6);bx(g,w*.6,d*.6,6,PL(0xd6d4cc),0,0,H,4,4);return{g,top:H+6};};
+      R['Eurasia International University']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(22,h0)+1;
+        bx(g,w,d,H,MM(TX.wins('#b4694a','#3f4a52','#9c5a3e')),0,0,0,3.8,3.6);bx(g,w*.16,2,H*.6,PL(0xd9c49a),0,d/2+.5,0,3,3);return{g,top:H+1};};
       return R;})();
     const REAL=RB;
     // Northern Avenue: the buildings along the pedestrian street (OSM lines in CITYNAVE) get the pink-tuff wall colour (the landmark stone) over the arcade shop floor, as the real avenue has; this changes colour only (the OSM footprints and heights stay)
