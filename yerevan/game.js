@@ -1622,6 +1622,10 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
       TX.port=()=>CT('po',64,64,(g,w,h)=>{g.fillStyle='#d8c49c';g.fillRect(0,0,w,h);g.fillStyle='#b79e72';g.fillRect(0,0,w,4);g.fillStyle='#efe6cf';g.beginPath();g.arc(32,32,20,0,6.3);g.fill();g.fillStyle='#2f4a44';g.beginPath();g.arc(32,32,16,0,6.3);g.fill();g.fillStyle='#8aa79c';g.fillRect(16,30,32,3);});
       TX.white=()=>CT('wh',128,64,(g,w,h)=>{g.fillStyle='#eceae6';g.fillRect(0,0,w,h);g.fillStyle='#9aa3ab';g.fillRect(0,40,w,3);});
       TX.front=()=>CT('fr',64,64,(g,w,h)=>{g.fillStyle='#e8e6e1';g.fillRect(0,0,w,h);g.fillStyle='#3c5668';g.fillRect(0,34,w,26);g.fillStyle='#dcdad4';for(let i=0;i<4;i++)g.fillRect(i*16+7,34,2,26);});
+      TX.brownstone=()=>CT('bs',64,64,(g,w,h)=>{g.fillStyle='#7d6a5c';g.fillRect(0,0,w,h);g.fillStyle='#6a574b';for(let i=0;i<4;i++)g.fillRect(0,i*16+14,w,2);g.fillStyle='#4f5d66';g.fillRect(8,40,48,14);});
+      TX.yellowhosp=()=>CT('yh',64,64,(g,w,h)=>{g.fillStyle='#e3c98a';g.fillRect(0,0,w,h);g.fillStyle='#c9ab6a';g.fillRect(0,30,w,3);g.fillStyle='#4a5963';for(let i=0;i<4;i++){g.fillRect(i*16+3,8,10,16);g.fillRect(i*16+3,38,10,16);}});
+      TX.greyfl=()=>CT('gf',64,64,(g,w,h)=>{g.fillStyle='#d9d8d3';g.fillRect(0,0,w,h);g.fillStyle='#3b454d';for(let r=0;r<2;r++)for(let i=0;i<3;i++)g.fillRect(i*21+3,r*32+6,15,14);g.fillStyle='#8d9096';for(let r=0;r<2;r++)g.fillRect(0,r*32+22,w,4);});
+      TX.peach=()=>CT('pe',64,64,(g,w,h)=>{g.fillStyle='#e6b98f';g.fillRect(0,0,w,h);g.fillStyle='#3d4b55';g.fillRect(6,8,22,18);g.fillRect(36,8,22,18);g.fillRect(6,38,22,18);g.fillRect(36,38,22,18);g.fillStyle='#f3dcc3';g.fillRect(0,28,w,5);});
       const uv=(G,a,b)=>{const u=G.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*a,u.getY(i)*b);};
       const mk=(m,tw,th)=>{const t=m.map.clone();t.needsUpdate=true;t.repeat.set(1,1);return m;};
       const MM=(tex,col)=>new T.MeshStandardMaterial({map:tex,color:col||0xffffff,roughness:.55,metalness:.1}),ROOF=PL(0x8a8a86);
@@ -1675,6 +1679,22 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
       R['American University of Armenia and Russian-Armenian University']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(16,h0);
         bx(g,w*.62,d,H,MM(TX.wins('#d7b98c','#4d5f6b','#c4a074')),-w*.19,0,0,4,4);bx(g,w*.38,d,H*.82,MM(TX.glass('#46606c','#9ab3bf')),w*.31,0,0,6,3.5);
         bx(g,w*.2,.8,H*.7,PL(0x5a463a),-w*.19,d/2+.1,0,3,3);bx(g,w*.62,d,1,PL(0xb9a27a),-w*.19,0,H,4,4);return{g,top:H+2};};
+      R['GUM Market']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(11,h0),ST=MM(TX.white());
+        bx(g,w,d,H,ST,0,0,0,36,H);bx(g,w*.96,d*.96,2,PL(0x5d6f80),0,0,H,8,8);cyl(g,Math.min(9,d*.18),1.8,PL(0x2d6fb5,{emissive:0x061a30}),0,d/2+3,3.6,3,3);bx(g,w*.18,.7,2.2,PL(0xc4262f,{emissive:0x300004}),0,d/2+.2,H-3,3,3);return{g,top:H+2};};
+      R['Malatia market']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(8,h0);
+        bx(g,w,d,H*.55,PL(0x8b8f93),0,0,0,10,10);bx(g,w*.4,d*.5,H,MM(TX.brownstone()),-w*.3,d*.25,0,8,8);bx(g,w*.4,.7,3,PL(0x2f5a8c),-w*.3,d/2+.1,H-4,3,3);return{g,top:H+1};};
+      R['Pak Shuka']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(9,h0);
+        bx(g,w,d,H,MM(TX.white()),0,0,0,30,H);bx(g,w*.9,d*.9,1.6,PL(0x7a8590),0,0,H,8,8);return{g,top:H+2};};
+      R['Kayarani Shuka']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(8,h0);
+        bx(g,w,d,H*.6,PL(0x9aa0a6),0,0,0,10,10);bx(g,w*.9,d*.9,1.4,PL(0x6d7a86),0,0,H*.6,8,8);return{g,top:H*.6+2};};
+      R['Petak Trade Center']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(12,h0);
+        bx(g,w,d,H,MM(TX.brownstone()),0,0,0,9,9);bx(g,w*.5,.8,2.6,PL(0xc4262f,{emissive:0x300004}),0,d/2+.3,H+.2,3,3);bx(g,w*.14,3,H*.45,PL(0xc4262f),w*.3,d/2+1.2,0,3,3);return{g,top:H+3};};
+      R['Forum Business Center']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(28,h0);
+        bx(g,w,d,H,MM(TX.greyfl()),0,0,0,9,9);bx(g,w*.7,d*.7,3,PL(0x8d9096),0,0,H,6,6);return{g,top:H+3};};
+      R['Sayat-Nova 19']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(45,h0)+2;
+        bx(g,w,d,10,MM(TX.cols()),0,0,0,6,9);bx(g,w,d,H-10,MM(TX.peach()),0,0,10,8,8);bx(g,w*.4,d*.4,4,PL(0xb9a47c),0,0,H,4,4);return{g,top:H+4};};
+      R['Izmirlian Medical Center']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(22,h0);
+        bx(g,w,d,H,MM(TX.yellowhosp()),0,0,0,9,9);cyl(g,Math.min(9,d*.22),1.6,PL(0xe9e2d2),0,d/2+4,5.4,3,3);bx(g,3,.6,2.6,PL(0xc4262f,{emissive:0x300004}),0,d/2+.3,H-3,3,3);return{g,top:H+1};};
       return R;})();
     const REAL=RB;
     // Northern Avenue: the buildings along the pedestrian street (OSM lines in CITYNAVE) get the pink-tuff wall colour (the landmark stone) over the arcade shop floor, as the real avenue has; this changes colour only (the OSM footprints and heights stay)
