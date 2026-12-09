@@ -1703,6 +1703,12 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
         bx(g,w,d,H,MM(TX.wins('#ecebe6','#4a5560','#d6d4cc')),0,0,0,4,3.6);bx(g,w*.6,d*.6,6,PL(0xd6d4cc),0,0,H,4,4);return{g,top:H+6};};
       R['Eurasia International University']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(22,h0)+1;
         bx(g,w,d,H,MM(TX.wins('#b4694a','#3f4a52','#9c5a3e')),0,0,0,3.8,3.6);bx(g,w*.16,2,H*.6,PL(0xd9c49a),0,d/2+.5,0,3,3);return{g,top:H+1};};
+      R['AR-BE Armenian-Belarusian Trading House']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(9,h0)+1;
+        bx(g,w,d,H,MM(TX.greyfl()),0,0,0,10,6);bx(g,w*.96,1,2.4,PL(0xc4262f,{emissive:0x300004}),0,d/2+.4,H-.4,6,3);bx(g,w*.18,3,H*.7,PL(0xb8c2c8),0,d/2+1.3,0,3,3);bx(g,w*.18,3.4,1,PL(0xc4262f),0,d/2+1.4,H*.7,3,2);return{g,top:H+2};};
+      R['Erebuni Plaza']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(32,h0)+1;
+        bx(g,w,d,H,MM(TX.glass('#2a4f7a','#6fa0cf')),0,0,0,6,3.6);for(let z=6;z<H;z+=6)bx(g,w+.4,d+.4,.9,PL(0xeef0f2),0,0,z,6,2);bx(g,w*.6,d*.7,H*.18,MM(TX.glass('#2a4f7a','#6fa0cf')),-w*.1,0,H,5,3.6);bx(g,w*.4,d+.6,H*.4,PL(0xf1f2f4),w*.3,0,0,4,4);return{g,top:H*1.18};};
+      R['Haybusak University of Yerevan']=(w,d,h0)=>{const g=new T.Group(),H=Math.max(16,h0)+1;
+        bx(g,w,d,H,MM(TX.wins('#a8553f','#3c474f','#8e4632')),0,0,0,4,3.6);bx(g,w*.16,d*.5,H*1.5,MM(TX.wins('#b4603f','#3c474f','#8e4632')),0,d*.1,0,3,3.6);bx(g,w*.2,3,.7,PL(0x2f7a5c),0,d/2+1.4,H*.55,3,3);return{g,top:H*1.5};};
       return R;})();
     const REAL=RB;
     // Northern Avenue: the buildings along the pedestrian street (OSM lines in CITYNAVE) get the pink-tuff wall colour (the landmark stone) over the arcade shop floor, as the real avenue has; this changes colour only (the OSM footprints and heights stay)
