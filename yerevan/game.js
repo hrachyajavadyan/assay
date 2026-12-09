@@ -1828,6 +1828,14 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
       'Stepan Shahumyan monument':(x,y,z,r,at)=>{put('box',x,y,z,10,3,.5,r,GREY);const a=at(0,-4),b=at(0,4);put('box',a[0],a[1],z+.5,2.2,1.6,5.5,r,GREY);put('box',b[0],b[1],z+.5,2.2,1.6,5.5,r,GREY);put('box',x,y,z+6,2.2,10,.8,r,GREY);const c=at(0,-1.8),d=at(0,1.8);put('box',c[0],c[1],z+.5,1.6,1,4.5,r,GREY);put('box',d[0],d[1],z+.5,1.6,1,4.5,r,GREY);put('box',x,y,z+.5,2.2,1.8,1,r,GREY);put('cyl',x,y,z+1.5,1.2,.9,3.4,r,PINK);put('sph',x,y,z+5,.38,.38,.42,r,PINK);},
       'Marshal Baghramyan statue':(x,y,z,r,at)=>{put('box',x,y,z,3.4,2.4,6.4,r,DGREY);put('box',x,y,z+6.4,4.4,3,.7,r,DGREY);horse(x,y,z+7.1,r,at,1,false);rider(x,y,z+7.1,r,at,1,3.4,0);}
     };
+    // aliases and plain figures on plinths (9-10 Dec 2026)
+    [['Khachatur Abovyan monument','Khachatur Abovyan statue'],["Tigran Petrosyan's statue",'Tigran Petrosian'],['Aram Khachatryan','Aram Khachaturyan monument'],['Սարյան','Martiros Saryan monument']].forEach(([n,o])=>{if(SREAL[o])SREAL[n]=SREAL[o];});
+    const FIG=(pw,ph,fh,col,sc)=>(x,y,z,r,at)=>{put('box',x,y,z,pw*1.4,pw,.4,r,GREY);put('box',x,y,z+.4,pw,pw*.75,ph,r,col||GREY);const k=sc||1;put('cyl',x,y,z+.4+ph,.95*k,.75*k,fh*.62,r,BR2);put('sph',x,y,z+.4+ph+fh*.62+.3*k,.36*k,.36*k,.4*k,r,BR2);};
+    ['Andrey Sakharov monument','Alexander Griboedov','Ivan Aivazovsky','Khalil Gebran','Aleksandr Myasnikyan Monument','Suren Spandaryan','Nelson Stepanyan','Vahan Teryan','Hrachya Acharyan','Monte Melkonian','Hovhannes Isakov','Aram Bey Cholakyan','Jules Bastien-Lepage','Մ. Վ. Լոմոնոսով'].forEach((n,i)=>{SREAL[n]=FIG(1.8+(i%3)*.3,2.2+(i%4)*.5,2.4,i%2?GREY:DGREY,1);});
+    SREAL['Gai (Hayk Bzhishkyan)']=(x,y,z,r,at)=>{put('box',x,y,z,5.4,3.4,4.6,r,GREY);put('box',x,y,z+4.6,6.4,3.8,.6,r,GREY);horse(x,y,z+5.2,r,at,1,false);rider(x,y,z+5.2,r,at,1,3.4,1.2);};
+    SREAL['Olympic Horses']=(x,y,z,r,at)=>{put('box',x,y,z,6,3,.5,r,GREY);horse(x,y,z+.5,r,(dx,dy)=>at(dx-1.6,dy),.9,true);horse(x,y,z+.5,r,(dx,dy)=>at(dx+1.6,dy),.9,false);};
+    SREAL['Eagle']=(x,y,z,r,at)=>{put('box',x,y,z,2.4,2.4,2.6,r,GREY);put('cyl',x,y,z+2.6,1,.8,1.3,r,BR2);put('sph',x,y,z+3.9,.45,.45,.45,r,BR2);const a=at(0,-1.1),b=at(0,1.1);put('box',a[0],a[1],z+3.2,1.6,.2,1.3,r,BR2);put('box',b[0],b[1],z+3.2,1.6,.2,1.3,r,BR2);};
+    SREAL['A lion sculpture']=(x,y,z,r,at)=>{put('box',x,y,z,3.4,1.8,1.3,r,GREY);put('box',x,y,z+1.3,2.4,1,.9,r,GREY);const a=at(1,0);put('sph',a[0],a[1],z+2.6,.55,.55,.55,r,GREY);};
     SD.forEach((q,i)=>{const x=q[2],y=-q[3],z=HT(x,y),r=(i*2.399)%6.2832,k=q[1],c=Math.cos(r),s=Math.sin(r),at=(dx,dy)=>[x+dx*c-dy*s,y+dx*s+dy*c];
       const NMR=SREAL[q[0]];if(NMR){try{NMR(x,y,z,r,at);}catch(e){console.warn("sreal",q[0],e);}return;}
       if(k==='s'){put('box',x,y,z,2.3,2.3,3.2,r,STONE);put('cyl',x,y,z+3.2,1.05,.75,2.1,r,BRONZE);put('sph',x,y,z+5.65,.32,.32,.32,r,BRONZE);}
