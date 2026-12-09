@@ -1759,7 +1759,21 @@ function startJ3(){if(!T)return;LVM=new Map();/* (review) set back to null below
     const geos={box:new T.BoxGeometry(1,1,1).translate(0,0,.5),cyl:new T.CylinderGeometry(.55,.8,1,8).rotateX(Math.PI/2).translate(0,0,.5),sph:new T.SphereGeometry(1,8,6),dod:new T.DodecahedronGeometry(1),cone:new T.ConeGeometry(.5,1,4).rotateX(Math.PI/2).translate(0,0,.5)};
     const parts={box:[],cyl:[],sph:[],dod:[],cone:[]},STONE=new T.Color(0xc9b79c),TUFF=new T.Color(0xb58a6a),BRONZE=new T.Color(0x5b4a33),METAL=new T.Color(0x9aa5ad),DARK=new T.Color(0x4a3f33);
     const put=(g,x,y,z,sx,sy,sz,rz,col)=>{parts[g].push([x,y,z,sx,sy,sz,rz,col]);};
+    // real-looking versions of the famous statues (code-built from reference photos seen 9 Dec 2026; proportions are estimates): a rearing or walking bronze horse on the plinth the real one has
+    const GREY=new T.Color(0x8d8b86),PINK=new T.Color(0x9a5a48),DGREY=new T.Color(0x5e5f62),BR2=new T.Color(0x34342f);
+    const horse=(x,y,z,r,at,sc,rear)=>{const P=(dx,dy,dz,sx,sy,sz,g)=>{const a=at(dx*sc,dy*sc);put(g||'box',a[0],a[1],z+(g==='sph'?dz:dz-sz/2)*sc,sx*sc,sy*sc,sz*sc,r,BR2);};
+      if(rear){P(-1.5,0,2.2,1.6,.9,1.5);P(-.4,0,2.8,1.6,.9,1.6);P(.7,0,3.5,1.4,.85,1.6);P(1.5,0,4.6,.9,.6,1.9);P(2.1,0,6.1,1.2,.5,.6,'sph');
+        P(-1.7,-.25,1.15,.4,.3,2.3);P(-1.7,.25,1.15,.4,.3,2.3);P(1.4,-.3,4.1,1.1,.28,.3);P(1.4,.3,4.4,1.1,.28,.3);P(-2.3,0,1.4,.35,.35,1.8);}
+      else{P(0,0,2.4,3.4,1.1,1.5);P(1.8,0,3.4,.9,.7,1.9);P(2.4,0,4.9,1.1,.5,.55,'sph');[[-1.2,-.3],[-1.2,.3],[1.2,-.3],[1.2,.3]].forEach(l=>P(l[0],l[1],1.7,.38,.32,3.4));P(-1.9,0,2,.3,.3,1.5);}};
+    const rider=(x,y,z,r,at,sc,zb,arm)=>{const a=at(-.2*sc,0);put('cyl',a[0],a[1],z+zb*sc,.8*sc,.6*sc,1.5*sc,r,BR2);put('sph',a[0],a[1],z+(zb+1.8)*sc,.3*sc,.3*sc,.3*sc,r,BR2);if(arm)put('box',a[0],a[1],z+(zb+1.2)*sc,.26*sc,.26*sc,arm*sc,r,BR2);};
+    const SREAL={
+      'David of Sasun':(x,y,z,r,at)=>{put('box',x,y,z,6.4,4.4,2.2,r,GREY);put('box',x,y,z+2.2,5,3.4,2.4,r,GREY);put('box',x,y,z+4.6,3.6,2.4,1.6,r,GREY);horse(x,y,z+6.2,r,at,1.1,true);rider(x,y,z+6.2,r,at,1.1,5.4,3.2);},
+      'Vardan Mamikonyan statue':(x,y,z,r,at)=>{put('box',x,y,z,7,5,1.2,r,PINK);put('box',x,y,z+1.2,5.4,3.8,3.2,r,PINK);put('box',x,y,z+4.4,4.4,3,3.2,r,PINK);put('box',x,y,z+7.6,3.4,2.4,3,r,PINK);horse(x,y,z+10.6,r,at,1.15,true);rider(x,y,z+10.6,r,at,1.15,5.4,3.4);},
+      'Zoravar Andranik':(x,y,z,r,at)=>{put('box',x,y,z,8,5.5,1.2,r,GREY);put('box',x,y,z+1.2,6,4,1.4,r,GREY);put('cone',x,y,z+2.6,5,5,3.5,r,GREY);horse(x,y,z+6.1,r,at,1,true);const a=at(.5,.9);put('cyl',a[0],a[1],z+6.1,.7,.5,2.2,r,BR2);put('box',a[0],a[1],z+8.3,.18,.18,3.2,r,BR2);},
+      'Marshal Baghramyan statue':(x,y,z,r,at)=>{put('box',x,y,z,3.4,2.4,6.4,r,DGREY);put('box',x,y,z+6.4,4.4,3,.7,r,DGREY);horse(x,y,z+7.1,r,at,1,false);rider(x,y,z+7.1,r,at,1,3.4,0);}
+    };
     SD.forEach((q,i)=>{const x=q[2],y=-q[3],z=HT(x,y),r=(i*2.399)%6.2832,k=q[1],c=Math.cos(r),s=Math.sin(r),at=(dx,dy)=>[x+dx*c-dy*s,y+dx*s+dy*c];
+      const NMR=SREAL[q[0]];if(NMR){try{NMR(x,y,z,r,at);}catch(e){console.warn("sreal",q[0],e);}return;}
       if(k==='s'){put('box',x,y,z,2.3,2.3,3.2,r,STONE);put('cyl',x,y,z+3.2,1.05,.75,2.1,r,BRONZE);put('sph',x,y,z+5.65,.32,.32,.32,r,BRONZE);}
       else if(k==='b'){put('box',x,y,z,1.2,1.2,2.2,r,STONE);put('box',x,y,z+2.2,1.1,.55,.7,r,BRONZE);put('sph',x,y,z+3.25,.38,.38,.38,r,BRONZE);}
       else if(k==='c'){put('box',x,y,z,2.2,2.2,.7,r,STONE);put('dod',x,y,z+2,1.3,1.1,1.5,r,METAL);}
